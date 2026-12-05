@@ -1,0 +1,7 @@
+{
+  "name": "cadence-calendar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Quiet, living calendar for effortless organization."
+}

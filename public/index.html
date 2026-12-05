@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cadence — Quiet Living Calendar</title>
+  <meta name="description" content="A clearer calendar built for effortless organization." />
+  <meta name="theme-color" content="#0C0D10" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #0C0D10;
+      --bg-surface: #14161B;
+      --bg-elevated: #1B1E26;
+      --bg-offhours: rgba(0, 0, 0, 0.22);
+      --border-hairline: #23262F;
+      --border-subtle: rgba(255, 255, 255, 0.05);
+      --ink-primary: #F3F1EC;
+      --ink-secondary: #C6C4BE;
+      --ink-muted: #848791;
+      --accent: #E85D3F;
+      --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+      --accent-border: color-mix(in srgb, var(--accent) 42%, transparent);
+      --success: #3FB950;
+      --danger: #F85149;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 8px;
+      --cell-pad: 9px;
+      --hour-h: 58px;
+      --shadow-pop: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Themes */
+    [data-theme="paper"] {
+      --bg-canvas: #F7F6F2;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #EFECE6;
+      --bg-offhours: rgba(20, 20, 19, 0.03);
+      --border-hairline: #E4E1D8;
+      --border-subtle: rgba(20, 20, 19, 0.05);
+      --ink-primary: #141413;
+      --ink-secondary: #3E3D3A;
+      --ink-muted: #73716A;
+      --shadow-pop: 0 18px 40px rgba(20, 20, 19, 0.14);
+    }
+    [data-theme="graphite"] {
+      --bg-canvas: #16181D;
+      --bg-surface: #1E2128;
+      --bg-elevated: #272B34;
+      --bg-offhours: rgba(0, 0, 0, 0.16);
+      --border-hairline: #2D323D;
+      --border-subtle: rgba(255, 255, 255, 0.05);
+      --ink-primary: #EDF0F5;
+      --ink-secondary: #B9C0CC;
+      --ink-muted: #868E9E;
+    }
+    [data-theme="sand"] {
+      --bg-canvas: #EDE8DF;
+      --bg-surface: #F8F5EF;
+      --bg-elevated: #E3DDD0;
+      --bg-offhours: rgba(31, 29, 26, 0.035);
+      --border-hairline: #D8D1C2;
+      --border-subtle: rgba(31, 29, 26, 0.05);
+      --ink-primary: #1F1D1A;
+      --ink-secondary: #4B4740;
+      --ink-muted: #726D63;
+      --shadow-pop: 0 18px 40px rgba(31, 29, 26, 0.14);
+    }
+    [data-theme="mist"] {
+      --bg-canvas: #EBF0F3;
+      --bg-surface: #F9FBFC;
+      --bg-elevated: #DFE7EC;
+      --bg-offhours: rgba(18, 26, 33, 0.03);
+      --border-hairline: #CED8DF;
+      --border-subtle: rgba(18, 26, 33, 0.05);
+      --ink-primary: #121A21;
+      --ink-secondary: #3B4954;
+      --ink-muted: #606E79;
+      --shadow-pop: 0 18px 40px rgba(18, 26, 33, 0.14);
+    }
+    [data-theme="forest"] {
+      --bg-canvas: #0B110E;
+      --bg-surface: #121B17;
+      --bg-elevated: #1A2620;
+      --bg-offhours: rgba(0, 0, 0, 0.25);
+      --border-hairline: #22332A;
+      --border-subtle: rgba(236, 239, 233, 0.05);
+      --ink-primary: #ECEFE9;
+      --ink-secondary: #B9C4BA;
+      --ink-muted: #7C8F82;
+    }
+
+    /* Typography Modes */
+    [data-font="editorial"] { --font-display: 'Instrument Serif', Georgia, serif; }
+    [data-font="mono"] { --font-ui: 'JetBrains Mono', monospace; --font-display: 'JetBrains Mono', monospace; }
+    [data-font="humanist"] { --font-ui: 'Plus Jakarta Sans', sans-serif; --font-display: 'Plus Jakarta Sans', sans-serif; }
+
+    /* Geometry & Density */
+    [data-radius="sharp"] { --radius: 2px; }
+    [data-radius="balanced"] { --radius: 8px; }
+    [data-radius="soft"] { --radius: 14px; }
+
+    [data-density="compact"] { --cell-pad: 6px; --hour-h: 46px; }
+    [data-density="comfortable"] { --cell-pad: 9px; --hour-h: 58px; }
+    [data-density="spacious"] { --cell-pad: 14px; --hour-h: 72px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-ui);
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      font-size: 13px;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .display-font { font-family: var(--font-display); }
+    [data-font="editorial"] .display-font { font-size: 1.24em; font-weight: 400; letter-spacing: 0; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hairline); border-radius: 99px; }
+
+    /* Buttons & Inputs */
+    button, select, input, textarea {
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      font-size: 13px;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+    button {
+      padding: 6px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      white-space: nowrap;
+      user-select: none;
+    }
+    button:hover:not(:disabled) { background: var(--bg-elevated); border-color: color-mix(in srgb, var(--ink-muted) 45%, transparent); }
+    button:active:not(:disabled) { transform: scale(0.985); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.icon-btn { padding: 6px 8px; }
+    button.ghost { border-color: transparent; background: transparent; }
+    button.ghost:hover { background: var(--bg-elevated); border-color: transparent; }
+    button.primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+    button.primary:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--accent); }
+    button.danger { color: var(--danger); }
+    button.danger:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: var(--danger); }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    select option { background: var(--bg-surface); color: var(--ink-primary); }
+
+    /* Header */
+    header {
+      height: 56px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .badge-beta {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 2px 5px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+    .period-title {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.015em;
+      margin-left: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      background: var(--bg-canvas);
+      padding: 2px;
+      gap: 2px;
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      border-radius: calc(var(--radius) - 2px);
+    }
+    .segmented button:hover { color: var(--ink-primary); background: transparent; }
+    .segmented button.active {
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+    .cmd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      background: var(--bg-canvas);
+      color: var(--ink-muted);
+      min-width: 170px;
+      justify-content: space-between;
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      color: var(--ink-muted);
+      background: var(--bg-surface);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    aside.sidebar {
+      width: 262px;
+      border-right: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    .sidebar-section-head {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Mini Calendar */
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+    .mini-head {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      padding: 4px 0;
+    }
+    .mini-cell {
+      position: relative;
+      padding: 5px 0;
+      border-radius: calc(var(--radius) * 0.7);
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+    .mini-cell:hover { background: var(--bg-elevated); color: var(--ink-primary); }
+    .mini-cell.muted { opacity: 0.3; }
+    .mini-cell.selected { background: var(--bg-elevated); color: var(--ink-primary); font-weight: 600; }
+    .mini-cell.today { background: var(--accent); color: #fff; font-weight: 600; }
+    .mini-cell.has-ev::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .mini-cell.today.has-ev::after { background: #fff; }
+
+    /* Categories */
+    .cat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 7px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      gap: 8px;
+    }
+    .cat-row:hover { background: var(--bg-elevated); }
+    .cat-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .cat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .cat-actions { display: flex; align-items: center; gap: 6px; }
+    .cat-del {
+      opacity: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+    .cat-row:hover .cat-del { opacity: 0.8; }
+    .cat-del:hover { color: var(--danger); opacity: 1; }
+
+    /* Upcoming Pulse Card */
+    .pulse-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .pulse-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 3px 0;
+    }
+    .pulse-item:hover { color: var(--accent); }
+
+    /* Calendar Main Canvas */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      min-width: 0;
+    }
+
+    /* Month View */
+    .month-wrap { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .month-head-row {
+      display: grid;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+    .month-head-cell {
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .month-grid {
+      flex: 1;
+      display: grid;
+      grid-auto-rows: minmax(106px, 1fr);
+      overflow-y: auto;
+    }
+    .wk-num-col {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10px;
+      border-right: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      opacity: 0.65;
+    }
+    .day-cell {
+      padding: var(--cell-pad);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      min-width: 0;
+      position: relative;
+      border-right: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background 0.12s ease;
+    }
+    [data-grid="horizontal"] .day-cell { border-right-color: transparent; }
+    [data-grid="clean"] .day-cell { border-right-color: transparent; border-bottom-color: transparent; }
+    .day-cell:hover { background: var(--border-subtle); }
+    .day-cell.drag-target { background: var(--accent-soft); outline: 1px dashed var(--accent); outline-offset: -2px; }
+    .day-cell.other-month { opacity: 0.45; }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+    .day-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1;
+      padding: 3px 5px;
+      border-radius: 4px;
+    }
+    .day-num.today-pill {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* Event Cards (3 selectable styles) */
+    .ev-card {
+      font-size: 12px;
+      padding: 4px 7px;
+      border-radius: calc(var(--radius) * 0.7);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      cursor: pointer;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-left: 3px solid var(--ev-color, var(--accent));
+      transition: border-color 0.12s ease, transform 0.1s ease;
+    }
+    .ev-card:hover { border-color: color-mix(in srgb, var(--ev-color, var(--accent)) 70%, var(--ink-primary)); }
+    [data-cardstyle="tint"] .ev-card {
+      background: color-mix(in srgb, var(--ev-color, var(--accent)) 15%, var(--bg-surface));
+      border: 1px solid color-mix(in srgb, var(--ev-color, var(--accent)) 30%, transparent);
+    }
+    [data-cardstyle="dot"] .ev-card {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 3px 5px;
+    }
+    [data-cardstyle="dot"] .ev-card:hover { background: var(--bg-elevated); }
+    .ev-dot-indicator { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ev-color, var(--accent)); flex-shrink: 0; }
+    [data-cardstyle="dot"] .ev-dot-indicator { display: inline-block; }
+
+    .ev-card.done { opacity: 0.45; }
+    .ev-card.done .ev-title-txt { text-decoration: line-through; }
+    [data-dimpast="true"] .ev-card.is-past { opacity: 0.52; }
+
+    .ev-time { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); flex-shrink: 0; }
+    .ev-title-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+    .ev-prio-flag { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-left: auto; }
+
+    /* Hourly Week & Day Timeline */
+    .timeline-shell { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .timeline-header {
+      display: grid;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+    .tl-gutter-head {
+      width: 58px;
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+    .tl-day-head {
+      padding: 10px 10px 8px;
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .tl-day-head:hover { background: var(--border-subtle); }
+    .tl-day-head .dow { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); text-transform: uppercase; }
+    .tl-day-head .dom { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+    .tl-day-head.is-today .dow, .tl-day-head.is-today .dom { color: var(--accent); }
+
+    .allday-strip {
+      display: grid;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+      min-height: 30px;
+    }
+    .allday-cell {
+      padding: 4px 6px;
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .timeline-scroll {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+    }
+    .timeline-body {
+      display: grid;
+      position: relative;
+      min-height: calc(var(--hour-h) * 24);
+    }
+    .time-gutter {
+      width: 58px;
+      border-right: 1px solid var(--border-hairline);
+      position: relative;
+      background: var(--bg-surface);
+    }
+    .time-label {
+      height: var(--hour-h);
+      padding: 0 8px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      transform: translateY(-6px);
+    }
+    .day-col {
+      position: relative;
+      border-right: 1px solid var(--border-hairline);
+    }
+    .hour-slot {
+      height: var(--hour-h);
+      border-bottom: 1px solid var(--border-hairline);
+      cursor: pointer;
+    }
+    .hour-slot:hover { background: var(--border-subtle); }
+    [data-workhours="true"] .hour-slot.off-hour { background: var(--bg-offhours); }
+    [data-grid="clean"] .hour-slot { border-bottom-color: var(--border-subtle); }
+
+    .tl-event {
+      position: absolute;
+      border-radius: calc(var(--radius) * 0.75);
+      padding: 5px 8px;
+      overflow: hidden;
+      cursor: pointer;
+      background: color-mix(in srgb, var(--ev-color, var(--accent)) 18%, var(--bg-surface));
+      border: 1px solid color-mix(in srgb, var(--ev-color, var(--accent)) 45%, transparent);
+      border-left: 3px solid var(--ev-color, var(--accent));
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+    }
+    .tl-event:hover { z-index: 10; filter: brightness(1.06); }
+    .tl-event.done { opacity: 0.45; }
+    .tl-event.done .tl-ev-title { text-decoration: line-through; }
+    .tl-ev-title { font-weight: 600; font-size: 12px; line-height: 1.25; }
+    .tl-ev-meta { font-family: var(--font-mono); font-size: 10px; color: var(--ink-secondary); opacity: 0.85; }
+
+    .now-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      background: var(--accent);
+      z-index: 8;
+      pointer-events: none;
+    }
+    .now-line::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: -3.5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Day Focus Split View */
+    .day-split {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      height: 100%;
+      overflow: hidden;
+    }
+    .day-brief {
+      border-left: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 10px;
+    }
+    .stat-val { font-family: var(--font-mono); font-size: 18px; font-weight: 600; }
+    .stat-lbl { font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Agenda View */
+    .agenda-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px;
+    }
+    .agenda-inner { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .agenda-day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 10px;
+    }
+    .agenda-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-left: 3px solid var(--ev-color, var(--accent));
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .agenda-card:hover { border-color: var(--ink-muted); }
+    .agenda-card.done { opacity: 0.48; }
+    .agenda-card.done .ag-title { text-decoration: line-through; }
+    .check-circle {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .check-circle.checked { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Drawers & Modals */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .backdrop.open { display: flex; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 420px;
+      max-width: 94vw;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-hairline);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      z-index: 60;
+      transform: translateX(100%);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: var(--shadow-pop);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: calc(var(--radius) + 2px);
+      padding: 22px;
+      width: 460px;
+      max-width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-pop);
+    }
+
+    /* Command Palette */
+    .cmd-card {
+      width: 540px;
+      max-width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: calc(var(--radius) + 4px);
+      overflow: hidden;
+      box-shadow: var(--shadow-pop);
+      align-self: flex-start;
+      margin-top: 10vh;
+    }
+    .cmd-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border-hairline);
+      border-radius: 0;
+      padding: 14px 16px;
+      font-size: 14px;
+      background: transparent;
+    }
+    .cmd-list { max-height: 340px; overflow-y: auto; padding: 6px; }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: calc(var(--radius) * 0.8);
+      cursor: pointer;
+    }
+    .cmd-item:hover, .cmd-item.active { background: var(--bg-elevated); }
+
+    /* Dropzone & Diffs */
+    .dropzone {
+      border: 1.5px dashed var(--border-hairline);
+      border-radius: var(--radius);
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg-canvas);
+      transition: all 0.15s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .diff-card {
+      padding: 11px 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      background: var(--bg-canvas);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .diff-card input[type="checkbox"] { width: 15px; height: 15px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .tag.NEW { background: rgba(63, 185, 80, 0.16); color: #3FB950; }
+    .tag.MOVED { background: rgba(232, 93, 63, 0.18); color: #E85D3F; }
+    .tag.CANCELED { background: rgba(248, 81, 73, 0.18); color: #F85149; }
+
+    /* Form Fields & Controls */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11.5px; color: var(--ink-muted); font-weight: 500; }
+    .field input, .field select, .field textarea {
+      padding: 8px 10px;
+      background: var(--bg-canvas);
+      width: 100%;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .theme-chip {
+      padding: 8px 10px;
+      justify-content: flex-start;
+      font-size: 12px;
+      gap: 8px;
+    }
+    .theme-chip.active { border-color: var(--accent); background: var(--accent-soft); }
+    .theme-preview { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.4); flex-shrink: 0; }
+
+    .swatch-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease;
+    }
+    .swatch.active { border-color: var(--ink-primary); transform: scale(1.12); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+    }
+    .switch {
+      width: 36px;
+      height: 20px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .switch.on { background: var(--accent); border-color: var(--accent); }
+    .switch.on::after { transform: translateX(16px); background: #fff; }
+
+    /* Toast Notification */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-pop);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      animation: slideUp 0.18s ease;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Full Window Drag Overlay */
+    .drag-shield {
+      position: fixed;
+      inset: 14px;
+      border: 2px dashed var(--accent);
+      background: color-mix(in srgb, var(--bg-canvas) 90%, transparent);
+      backdrop-filter: blur(4px);
+      border-radius: 14px;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .drag-shield.active { display: flex; }
+
+    /* Responsive Mobile/Tablet */
+    .mobile-menu-btn { display: none; }
+    @media (max-width: 920px) {
+      .mobile-menu-btn { display: inline-flex; }
+      aside.sidebar {
+        position: fixed;
+        top: 56px;
+        bottom: 0;
+        left: 0;
+        z-index: 40;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-pop);
+      }
+      aside.sidebar.mobile-open { transform: translateX(0); }
+      .cmd-trigger { min-width: auto; }
+      .cmd-trigger span.cmd-lbl, .badge-beta { display: none; }
+      .day-split { grid-template-columns: 1fr; }
+      .day-brief { display: none; }
+    }
+    @media (max-width: 600px) {
+      header { padding: 0 10px; gap: 6px; }
+      .period-title { font-size: 13.5px; }
+      .segmented button { padding: 4px 7px; font-size: 11.5px; }
+      .hide-xs { display: none; }
+    }
+  </style>
+</head>
+<body data-theme="obsidian" data-font="sans" data-radius="balanced" data-density="comfortable" data-grid="grid" data-cardstyle="bar" data-dimpast="true" data-workhours="true">
+
+  <!-- Full-window Drag Shield -->
+  <div id="dragShield" class="drag-shield">
+    <div class="display-font" style="font-size:20px;font-weight:600;">Drop to reconcile schedule</div>
+    <div class="mono" style="font-size:11.5px;color:var(--ink-muted);">PDF · Image · Text · .ICS</div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <button class="icon-btn mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Menu">☰</button>
+      <div class="brand" onclick="goToday()">
+        <svg width="24" height="24" viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" rx="96" fill="#0C0D10" stroke="#2D323D" stroke-width="18"/>
+          <rect x="194" y="152" width="124" height="28" fill="#F3F1EC"/>
+          <rect x="154" y="190" width="204" height="28" fill="#F3F1EC"/>
+          <rect x="154" y="228" width="68" height="24" fill="#F3F1EC"/>
+          <rect x="154" y="260" width="68" height="24" fill="#F3F1EC"/>
+          <rect x="232" y="228" width="54" height="56" rx="10" fill="var(--accent)"/>
+          <rect x="154" y="294" width="204" height="28" fill="#F3F1EC"/>
+          <rect x="194" y="332" width="124" height="28" fill="#F3F1EC"/>
+        </svg>
+        <span class="hide-xs">Cadence</span>
+        <span class="badge-beta">BETA</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:4px;margin-left:4px;">
+        <button class="icon-btn" onclick="shiftPeriod(-1)" title="Previous (←)">&larr;</button>
+        <button onclick="goToday()" title="Today (T)">Today</button>
+        <button class="icon-btn" onclick="shiftPeriod(1)" title="Next (→)">&rarr;</button>
+      </div>
+      <div id="periodLabel" class="period-title display-font"></div>
+    </div>
+
+    <div class="header-right">
+      <button class="cmd-trigger" onclick="openCmdPalette()" title="Search or Quick Add (⌘K)">
+        <span class="cmd-lbl">Search or quick add...</span>
+        <span class="kbd">⌘K</span>
+      </button>
+
+      <div class="segmented" role="tablist">
+        <button id="view-month" onclick="setView('month')">Month</button>
+        <button id="view-week" onclick="setView('week')">Week</button>
+        <button id="view-day" onclick="setView('day')">Day</button>
+        <button id="view-agenda" onclick="setView('agenda')">Agenda</button>
+      </div>
+
+      <button onclick="openDrawer('syncDrawer')" title="Schedule Sync (S)">Sync</button>
+      <button class="hide-xs" onclick="openDrawer('customDrawer')" title="Customize (C)">Customize</button>
+      <button class="primary" onclick="openEventModal()" title="New Event (N)">+ Event</button>
+    </div>
+  </header>
+
+  <!-- Workspace -->
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar">
+      <!-- Mini Calendar -->
+      <div>
+        <div class="sidebar-section-head">
+          <span id="miniMonthLabel"></span>
+          <span id="inviteStatusBadge" style="cursor:pointer;font-weight:600;" onclick="openInviteModal()">ENTER KEY</span>
+        </div>
+        <div id="miniCalendar" class="mini-grid"></div>
+      </div>
+
+      <!-- Calendars -->
+      <div>
+        <div class="sidebar-section-head">
+          <span>Calendars</span>
+          <button class="ghost icon-btn" style="padding:1px 6px;font-size:14px;" onclick="openCategoryModal()" title="New calendar">+</button>
+        </div>
+        <div id="categoryList"></div>
+      </div>
+
+      <!-- Focus Filter -->
+      <div>
+        <div class="sidebar-section-head"><span>Focus Filter</span></div>
+        <div class="segmented" style="width:100%;">
+          <button id="prio-all" style="flex:1;" onclick="setPriorityFilter('all')">All</button>
+          <button id="prio-high" style="flex:1;" onclick="setPriorityFilter('high')">Priority</button>
+          <button id="prio-open" style="flex:1;" onclick="setPriorityFilter('open')">Open</button>
+        </div>
+      </div>
+
+      <!-- Upcoming Pulse -->
+      <div>
+        <div class="sidebar-section-head"><span>Up Next</span></div>
+        <div id="upNextCard" class="pulse-card"></div>
+      </div>
+
+      <!-- Bottom Utility -->
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--border-hairline);">
+        <div class="row-2">
+          <button onclick="document.getElementById('icsImportInput').click()" style="font-size:12px;">Import .ICS</button>
+          <button onclick="exportICS()" style="font-size:12px;">Export .ICS</button>
+        </div>
+        <input type="file" id="icsImportInput" hidden accept=".ics,text/calendar" onchange="handleDirectICSImport(event)" />
+        <button class="ghost" onclick="openDrawer('customDrawer')" style="font-size:12px;color:var(--ink-muted);">Workspace Settings &amp; Backup</button>
+      </div>
+    </aside>
+
+    <main id="calendarContainer"></main>
+  </div>
+
+  <!-- Schedule Sync Drawer -->
+  <div id="syncDrawer" class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div class="display-font" style="font-weight:600;font-size:17px;">Schedule Sync</div>
+        <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">Drop a syllabus, flyer, screenshot, or note to reconcile changes.</div>
+      </div>
+      <button class="icon-btn" onclick="closeDrawers()">&times;</button>
+    </div>
+
+    <div id="dropZone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+      <div style="font-size:13px;font-weight:500;">Choose a file or drop anywhere</div>
+      <div id="selectedFileName" class="mono" style="font-size:11px;color:var(--ink-muted);margin-top:5px;">PDF, PNG, JPG, TXT, CSV, or .ICS</div>
+      <input type="file" id="fileInput" hidden accept=".pdf,image/*,.txt,.csv,.md,.ics" onchange="handleFileSelect(event)" />
+    </div>
+
+    <div class="field">
+      <label>Paste schedule text or announcement updates</label>
+      <textarea id="syncTextInput" rows="4" placeholder="Example: Exam 2 moved to next Wednesday at 10:00 AM in Hall B. Friday lab canceled."></textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="primary" style="flex:1;" id="analyzeBtn" onclick="runSync()">Check for Changes</button>
+      <button onclick="clearSyncInputs()" title="Clear">Clear</button>
+    </div>
+
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <span class="mono" style="font-size:10px;color:var(--ink-muted);">TRY SAMPLE:</span>
+      <button class="ghost" style="font-size:11.5px;padding:3px 7px;border:1px solid var(--border-hairline);" onclick="loadSampleStep(1)">1. Initial Schedule</button>
+      <button class="ghost" style="font-size:11.5px;padding:3px 7px;border:1px solid var(--border-hairline);" onclick="loadSampleStep(2)">2. Revised Update</button>
+    </div>
+
+    <div id="syncError" style="color:var(--danger);font-size:12px;display:none;padding:8px 10px;border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);border-radius:var(--radius);background:color-mix(in srgb,var(--danger) 8%,transparent);"></div>
+
+    <!-- Diff Review Area -->
+    <div id="diffResults" style="display:none;flex-direction:column;gap:10px;border-top:1px solid var(--border-hairline);padding-top:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="mono" style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);">Review Updates</span>
+        <span id="diffCount" class="mono" style="font-size:11px;color:var(--accent);"></span>
+      </div>
+      <div id="diffSummary" style="font-size:12px;color:var(--ink-secondary);"></div>
+      <div id="diffList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="primary" style="flex:1;" onclick="applySelectedChanges()">Apply Selected</button>
+        <button onclick="clearDiff()">Discard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customization Drawer -->
+  <div id="customDrawer" class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="display-font" style="font-weight:600;font-size:17px;">Customize Workspace</div>
+      <button class="icon-btn" onclick="closeDrawers()">&times;</button>
+    </div>
+
+    <div class="field">
+      <label>Surface Theme</label>
+      <div class="row-2" id="themeGrid">
+        <button class="theme-chip" data-t="obsidian" onclick="updatePref('theme','obsidian')"><span class="theme-preview" style="background:#0C0D10;"></span>Obsidian</button>
+        <button class="theme-chip" data-t="paper" onclick="updatePref('theme','paper')"><span class="theme-preview" style="background:#F7F6F2;"></span>Swiss Paper</button>
+        <button class="theme-chip" data-t="graphite" onclick="updatePref('theme','graphite')"><span class="theme-preview" style="background:#1E2128;"></span>Graphite</button>
+        <button class="theme-chip" data-t="sand" onclick="updatePref('theme','sand')"><span class="theme-preview" style="background:#EDE8DF;"></span>Warm Sand</button>
+        <button class="theme-chip" data-t="mist" onclick="updatePref('theme','mist')"><span class="theme-preview" style="background:#EBF0F3;"></span>Soft Mist</button>
+        <button class="theme-chip" data-t="forest" onclick="updatePref('theme','forest')"><span class="theme-preview" style="background:#0B110E;"></span>Deep Pine</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Accent Palette</label>
+      <div class="swatch-row">
+        <div class="swatch" data-hex="#E85D3F" style="background:#E85D3F;" title="Swiss Vermilion" onclick="updateAccent('#E85D3F')"></div>
+        <div class="swatch" data-hex="#2F81F7" style="background:#2F81F7;" title="Cobalt" onclick="updateAccent('#2F81F7')"></div>
+        <div class="swatch" data-hex="#2EA043" style="background:#2EA043;" title="Emerald" onclick="updateAccent('#2EA043')"></div>
+        <div class="swatch" data-hex="#D29922" style="background:#D29922;" title="Ochre" onclick="updateAccent('#D29922')"></div>
+        <div class="swatch" data-hex="#8B5CF6" style="background:#8B5CF6;" title="Iris" onclick="updateAccent('#8B5CF6')"></div>
+        <div class="swatch" data-hex="#E5487B" style="background:#E5487B;" title="Crimson" onclick="updateAccent('#E5487B')"></div>
+        <div class="swatch" data-hex="#14B8A6" style="background:#14B8A6;" title="Teal" onclick="updateAccent('#14B8A6')"></div>
+        <input type="color" id="customAccentPicker" title="Custom accent color" style="width:26px;height:26px;padding:1px;border-radius:50%;cursor:pointer;" oninput="updateAccent(this.value)" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Typography</label>
+        <select id="prefFont" onchange="updatePref('font', this.value)">
+          <option value="sans">Modern Sans</option>
+          <option value="editorial">Editorial Serif</option>
+          <option value="humanist">Plus Jakarta</option>
+          <option value="mono">Technical Mono</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Event Style</label>
+        <select id="prefCardStyle" onchange="updatePref('cardStyle', this.value)">
+          <option value="bar">Accent Bar</option>
+          <option value="tint">Tinted Fill</option>
+          <option value="dot">Minimal Dot</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-3">
+      <div class="field">
+        <label>Corners</label>
+        <select id="prefRadius" onchange="updatePref('radius', this.value)">
+          <option value="sharp">Sharp</option>
+          <option value="balanced">Balanced</option>
+          <option value="soft">Soft</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Density</label>
+        <select id="prefDensity" onchange="updatePref('density', this.value)">
+          <option value="compact">Compact</option>
+          <option value="comfortable">Standard</option>
+          <option value="spacious">Spacious</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Grid</label>
+        <select id="prefGrid" onchange="updatePref('grid', this.value)">
+          <option value="grid">Full Grid</option>
+          <option value="horizontal">Rows Only</option>
+          <option value="clean">Clean</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Week Starts</label>
+        <select id="prefWeekStart" onchange="updatePref('mondayStart', this.value === '1')">
+          <option value="0">Sunday</option>
+          <option value="1">Monday</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Time Format</label>
+        <select id="prefTime" onchange="updatePref('time24', this.value === '24')">
+          <option value="12">12-hour</option>
+          <option value="24">24-hour</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <div class="toggle-row">
+        <span>Show weekends</span>
+        <div id="sw-weekends" class="switch" onclick="toggleBoolPref('showWeekends')"></div>
+      </div>
+      <div class="toggle-row">
+        <span>Show ISO week numbers</span>
+        <div id="sw-weeknums" class="switch" onclick="toggleBoolPref('showWeekNumbers')"></div>
+      </div>
+      <div class="toggle-row">
+        <span>Shade non-working hours</span>
+        <div id="sw-workhours" class="switch" onclick="toggleBoolPref('shadeOffHours')"></div>
+      </div>
+      <div class="toggle-row">
+        <span>Dim past events</span>
+        <div id="sw-dimpast" class="switch" onclick="toggleBoolPref('dimPast')"></div>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border-hairline);padding-top:14px;display:flex;flex-direction:column;gap:8px;">
+      <div class="mono" style="font-size:10px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.06em;">Workspace &amp; Access</div>
+      <button onclick="openInviteModal()" style="width:100%;">Manage Invite Key</button>
+      <div class="row-2">
+        <button onclick="exportWorkspaceJSON()" style="font-size:12px;">Backup JSON</button>
+        <button onclick="document.getElementById('jsonRestoreInput').click()" style="font-size:12px;">Restore JSON</button>
+      </div>
+      <input type="file" id="jsonRestoreInput" hidden accept=".json" onchange="importWorkspaceJSON(event)" />
+    </div>
+
+    <div style="border-top:1px solid var(--border-hairline);padding-top:12px;">
+      <div class="mono" style="font-size:10px;color:var(--ink-muted);margin-bottom:6px;">SHORTCUTS</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11.5px;color:var(--ink-muted);">
+        <div><span class="kbd">⌘K</span> Command Palette</div>
+        <div><span class="kbd">N</span> New Event</div>
+        <div><span class="kbd">M W D A</span> Switch Views</div>
+        <div><span class="kbd">S</span> Schedule Sync</div>
+        <div><span class="kbd">T</span> Jump to Today</div>
+        <div><span class="kbd">← →</span> Prev / Next</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invite Key Modal -->
+  <div id="inviteModal" class="backdrop" onclick="if(event.target===this)closeModals()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="display-font" style="font-weight:600;font-size:17px;">Private Beta Access</span>
+        <button class="icon-btn" onclick="closeModals()">&times;</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-muted);line-height:1.55;">
+        Enter your invite key to verify access and unlock automatic file and schedule syncing.
+      </p>
+      <div class="field">
+        <label>Invite Key</label>
+        <input id="inviteCodeInput" class="mono" placeholder="CADENCE-ALPHA" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')verifyAndSaveInvite()" />
+      </div>
+      <div id="inviteMsg" style="font-size:12px;display:none;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <button id="clearKeyBtn" class="ghost danger" style="font-size:12px;display:none;" onclick="clearInviteKey()">Remove Key</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button onclick="closeModals()">Close</button>
+          <button class="primary" id="verifyInviteBtn" onclick="verifyAndSaveInvite()">Verify &amp; Unlock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Create / Edit Modal -->
+  <div id="eventModal" class="backdrop" onclick="if(event.target===this)closeModals()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="eventModalTitle" class="display-font" style="font-weight:600;font-size:17px;">New Event</span>
+        <button class="icon-btn" onclick="closeModals()">&times;</button>
+      </div>
+      <input type="hidden" id="editEventId" />
+
+      <div class="field">
+        <label>Title</label>
+        <input id="evTitle" placeholder="Event or deadline title" onkeydown="if(event.key==='Enter')saveEvent()" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Date</label>
+          <input id="evDate" type="date" />
+        </div>
+        <div class="field">
+          <label>Calendar</label>
+          <select id="evCategory"></select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Start Time (blank = all day)</label>
+          <input id="evStart" type="time" />
+        </div>
+        <div class="field">
+          <label>End Time</label>
+          <input id="evEnd" type="time" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Repeat</label>
+          <select id="evRecurrence">
+            <option value="none">Does not repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="biweekly">Every 2 weeks</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <select id="evPriority">
+            <option value="normal">Standard</option>
+            <option value="high">High Priority</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Notes / Location</label>
+        <textarea id="evNotes" rows="2" placeholder="Room number, link, or details"></textarea>
+      </div>
+
+      <div id="evSourceTag" class="mono" style="font-size:10.5px;color:var(--ink-muted);display:none;"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <div style="display:flex;gap:6px;">
+          <button id="deleteEvBtn" class="danger" style="display:none;" onclick="deleteCurrentEvent()">Delete</button>
+          <button id="toggleDoneBtn" style="display:none;" onclick="toggleCurrentEventDone()">Mark Done</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button onclick="closeModals()">Cancel</button>
+          <button class="primary" onclick="saveEvent()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Calendar Modal -->
+  <div id="categoryModal" class="backdrop" onclick="if(event.target===this)closeModals()">
+    <div class="modal-card" style="width:360px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="display-font" style="font-weight:600;font-size:17px;">New Calendar</span>
+        <button class="icon-btn" onclick="closeModals()">&times;</button>
+      </div>
+      <div class="field">
+        <label>Calendar Name</label>
+        <input id="newCatName" placeholder="e.g., Engineering, Piano Studio, Fitness" onkeydown="if(event.key==='Enter')saveNewCategory()" />
+      </div>
+      <div class="field">
+        <label>Color</label>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input id="newCatColor" type="color" value="#2F81F7" style="width:44px;height:34px;padding:2px;cursor:pointer;" />
+          <span class="mono" style="font-size:11.5px;color:var(--ink-muted);">Pick any accent shade</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button onclick="closeModals()">Cancel</button>
+        <button class="primary" onclick="saveNewCategory()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette -->
+  <div id="cmdModal" class="backdrop" onclick="if(event.target===this)closeModals()">
+    <div class="cmd-card">
+      <input id="cmdInput" class="cmd-input" placeholder="Search events, switch views, or quick-add (e.g. 'Exam Friday 2pm')..." oninput="renderCmdList()" onkeydown="handleCmdKey(event)" />
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    /* ============================================================
+       CADENCE CORE STATE & UTILITIES
+    ============================================================ */
+    const STORAGE_KEYS = {
+      events: 'cadence_v1_events',
+      cats: 'cadence_v1_cats',
+      prefs: 'cadence_v1_prefs',
+      notes: 'cadence_v1_notes',
+      invite: 'cadence_v1_invite'
+    };
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const localISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const parseISO = (iso) => {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    };
+    const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    const getToday = () => new Date();
+
+    const DEFAULT_PREFS = {
+      theme: 'obsidian',
+      accent: '#E85D3F',
+      font: 'sans',
+      cardStyle: 'bar',
+      radius: 'balanced',
+      density: 'comfortable',
+      grid: 'grid',
+      time24: false,
+      mondayStart: false,
+      showWeekends: true,
+      showWeekNumbers: false,
+      shadeOffHours: true,
+      dimPast: true
+    };
+
+    const DEFAULT_CATS = [
+      { name: 'School', color: '#E85D3F', visible: true },
+      { name: 'Work', color: '#2F81F7', visible: true },
+      { name: 'Personal', color: '#2EA043', visible: true },
+      { name: 'Deadlines', color: '#D29922', visible: true }
+    ];
+
+    function seedEvents() {
+      const t = getToday();
+      return [
+        {
+          id: 'ev-seed-1',
+          title: 'Weekly Lecture & Lab',
+          date: localISO(addDays(t, 1)),
+          startTime: '10:00',
+          endTime: '11:30',
+          category: 'School',
+          priority: 'normal',
+          recurrence: 'weekly',
+          done: false,
+          notes: 'Science Hall 204',
+          source: 'Sample Workspace'
+        },
+        {
+          id: 'ev-seed-2',
+          title: 'Midterm Exam I',
+          date: localISO(addDays(t, 3)),
+          startTime: '09:00',
+          endTime: '10:30',
+          category: 'Deadlines',
+          priority: 'high',
+          recurrence: 'none',
+          done: false,
+          notes: 'Chapters 1–4 · Bring calculator',
+          source: 'Sample Workspace'
+        },
+        {
+          id: 'ev-seed-3',
+          title: 'Deep Focus Block',
+          date: localISO(t),
+          startTime: '14:00',
+          endTime: '15:30',
+          category: 'Work',
+          priority: 'normal',
+          recurrence: 'none',
+          done: false,
+          notes: 'Weekly review & prep',
+          source: ''
+        },
+        {
+          id: 'ev-seed-4',
+          title: 'Lab Report Submission',
+          date: localISO(addDays(t, 5)),
+          startTime: '',
+          endTime: '',
+          category: 'Deadlines',
+          priority: 'high',
+          recurrence: 'none',
+          done: false,
+          notes: 'Upload before midnight',
+          source: 'Sample Workspace'
+        }
+      ];
+    }
+
+    let state = {
+      view: 'month',
+      cursor: new Date(getToday().getFullYear(), getToday().getMonth(), getToday().getDate(), 12, 0, 0),
+      priorityFilter: 'all',
+      inviteCode: localStorage.getItem(STORAGE_KEYS.invite) || '',
+      prefs: { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.prefs) || '{}') },
+      categories: JSON.parse(localStorage.getItem(STORAGE_KEYS.cats) || 'null') || DEFAULT_CATS,
+      events: JSON.parse(localStorage.getItem(STORAGE_KEYS.events) || 'null') || seedEvents(),
+      dailyNotes: JSON.parse(localStorage.getItem(STORAGE_KEYS.notes) || '{}'),
+      pendingChanges: [],
+      uploadedFile: null,
+      undoSnapshot: null,
+      cmdIndex: 0
+    };
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEYS.events, JSON.stringify(state.events));
+      localStorage.setItem(STORAGE_KEYS.cats, JSON.stringify(state.categories));
+      localStorage.setItem(STORAGE_KEYS.prefs, JSON.stringify(state.prefs));
+      localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(state.dailyNotes));
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function getISOWeek(d) {
+      const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = date.getUTCDay() || 7;
+      date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+      return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function formatTime(t) {
+      if (!t) return '';
+      if (state.prefs.time24) return t;
+      const [h, m] = t.split(':').map(Number);
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 || 12;
+      return `${h12}:${pad(m)} ${suffix}`;
+    }
+
+    function timeToMin(t) {
+      if (!t) return 0;
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function getCatColor(name) {
+      const found = state.categories.find((c) => c.name === name);
+      return found ? found.color : state.prefs.accent;
+    }
+
+    /* ============================================================
+       PREFERENCES & THEME APPLICATION
+    ============================================================ */
+    function applyPrefs() {
+      const b = document.body;
+      const p = state.prefs;
+      b.dataset.theme = p.theme;
+      b.dataset.font = p.font;
+      b.dataset.radius = p.radius;
+      b.dataset.density = p.density;
+      b.dataset.grid = p.grid;
+      b.dataset.cardstyle = p.cardStyle;
+      b.dataset.dimpast = String(p.dimPast);
+      b.dataset.workhours = String(p.shadeOffHours);
+      document.documentElement.style.setProperty('--accent', p.accent);
+
+      // Sync Customize controls
+      document.querySelectorAll('#themeGrid .theme-chip').forEach((el) => el.classList.toggle('active', el.dataset.t === p.theme));
+      document.querySelectorAll('.swatch').forEach((el) => el.classList.toggle('active', el.dataset.hex.toLowerCase() === p.accent.toLowerCase()));
+      document.getElementById('customAccentPicker').value = p.accent;
+      document.getElementById('prefFont').value = p.font;
+      document.getElementById('prefCardStyle').value = p.cardStyle;
+      document.getElementById('prefRadius').value = p.radius;
+      document.getElementById('prefDensity').value = p.density;
+      document.getElementById('prefGrid').value = p.grid;
+      document.getElementById('prefWeekStart').value = p.mondayStart ? '1' : '0';
+      document.getElementById('prefTime').value = p.time24 ? '24' : '12';
+      document.getElementById('sw-weekends').classList.toggle('on', p.showWeekends);
+      document.getElementById('sw-weeknums').classList.toggle('on', p.showWeekNumbers);
+      document.getElementById('sw-workhours').classList.toggle('on', p.shadeOffHours);
+      document.getElementById('sw-dimpast').classList.toggle('on', p.dimPast);
+
+      // Invite badge
+      const badge = document.getElementById('inviteStatusBadge');
+      badge.textContent = state.inviteCode ? 'KEY ACTIVE' : 'ENTER KEY';
+      badge.style.color = state.inviteCode ? 'var(--success)' : 'var(--accent)';
+    }
+
+    function updatePref(key, val) {
+      state.prefs[key] = val;
+      persist();
+      applyPrefs();
+      render();
+    }
+
+    function toggleBoolPref(key) {
+      updatePref(key, !state.prefs[key]);
+    }
+
+    function updateAccent(hex) {
+      updatePref('accent', hex);
+    }
+
+    /* ============================================================
+       EVENT EXPANSION (RECURRING + FILTERING)
+    ============================================================ */
+    function getExpandedEvents(rangeStartISO, rangeEndISO) {
+      const visibleCats = new Set(state.categories.filter((c) => c.visible).map((c) => c.name));
+      const startD = parseISO(rangeStartISO);
+      const endD = parseISO(rangeEndISO);
+      const out = [];
+
+      state.events.forEach((ev) => {
+        if (!visibleCats.has(ev.category)) return;
+        if (state.priorityFilter === 'high' && ev.priority !== 'high') return;
+        if (state.priorityFilter === 'open' && ev.done) return;
+
+        const baseD = parseISO(ev.date);
+        const rec = ev.recurrence || 'none';
+
+        if (rec === 'none') {
+          if (ev.date >= rangeStartISO && ev.date <= rangeEndISO) out.push(ev);
+          return;
+        }
+
+        let cur = new Date(baseD);
+        let guard = 0;
+        while (cur <= endD && guard < 180) {
+          guard++;
+          if (cur >= startD) {
+            const iso = localISO(cur);
+            out.push({ ...ev, date: iso, _instanceDate: iso });
+          }
+          if (rec === 'daily') cur = addDays(cur, 1);
+          else if (rec === 'weekly') cur = addDays(cur, 7);
+          else if (rec === 'biweekly') cur = addDays(cur, 14);
+          else if (rec === 'monthly') cur = new Date(cur.getFullYear(), cur.getMonth() + 1, baseD.getDate(), 12, 0, 0);
+          else break;
+        }
+      });
+
+      return out.sort((a, b) => a.date.localeCompare(b.date) || (a.startTime || '').localeCompare(b.startTime || ''));
+    }
+
+    /* ============================================================
+       RENDERING: SIDEBAR + 4 VIEWS
+    ============================================================ */
+    function renderSidebar() {
+      const todayISO = localISO(getToday());
+      const curISO = localISO(state.cursor);
+      const y = state.cursor.getFullYear();
+      const m = state.cursor.getMonth();
+
+      document.getElementById('miniMonthLabel').textContent = state.cursor.toLocaleString('default', { month: 'short', year: 'numeric' });
+      const first = new Date(y, m, 1, 12);
+      const offset = state.prefs.mondayStart ? (first.getDay() + 6) % 7 : first.getDay();
+      const start = addDays(first, -offset);
+      const end = addDays(start, 41);
+      const monthEvs = getExpandedEvents(localISO(start), localISO(end));
+      const busySet = new Set(monthEvs.map((e) => e.date));
+
+      const heads = state.prefs.mondayStart ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      let miniHtml = heads.map((h) => `<div class="mini-head">${h}</div>`).join('');
+      for (let i = 0; i < 42; i++) {
+        const d = addDays(start, i);
+        const iso = localISO(d);
+        const cls = [
+          'mini-cell',
+          d.getMonth() !== m ? 'muted' : '',
+          iso === curISO ? 'selected' : '',
+          iso === todayISO ? 'today' : '',
+          busySet.has(iso) ? 'has-ev' : ''
+        ].filter(Boolean).join(' ');
+        miniHtml += `<div class="${cls}" onclick="jumpToDate('${iso}')">${d.getDate()}</div>`;
+      }
+      document.getElementById('miniCalendar').innerHTML = miniHtml;
+
+      // Categories
+      document.getElementById('categoryList').innerHTML = state.categories.map((c, idx) => {
+        const count = state.events.filter((e) => e.category === c.name).length;
+        return `
+          <div class="cat-row" onclick="toggleCat(${idx})">
+            <div class="cat-left">
+              <span class="dot" style="background:${c.visible ? c.color : 'transparent'};border:1.5px solid ${c.color};"></span>
+              <span class="cat-name" style="opacity:${c.visible ? 1 : 0.45}">${esc(c.name)}</span>
+            </div>
+            <div class="cat-actions">
+              <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${count}</span>
+              ${state.categories.length > 1 ? `<span class="cat-del" title="Remove calendar" onclick="event.stopPropagation();removeCat(${idx})">&times;</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Focus pills
+      ['all', 'high', 'open'].forEach((f) => {
+        document.getElementById('prio-' + f).classList.toggle('active', state.priorityFilter === f);
+      });
+
+      // Up Next Pulse
+      const upcoming = getExpandedEvents(todayISO, localISO(addDays(getToday(), 14))).filter((e) => !e.done).slice(0, 4);
+      document.getElementById('upNextCard').innerHTML = upcoming.length
+        ? upcoming.map((ev) => `
+          <div class="pulse-item" onclick="openEventModal(null,'${ev.id}')">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+              <span class="dot" style="background:${getCatColor(ev.category)};width:7px;height:7px;"></span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ev.title)}</span>
+            </div>
+            <span class="mono" style="font-size:10px;color:var(--ink-muted);flex-shrink:0;">${ev.date === todayISO ? (ev.startTime ? formatTime(ev.startTime) : 'Today') : ev.date.slice(5)}</span>
+          </div>
+        `).join('')
+        : '<div style="font-size:11.5px;color:var(--ink-muted);">Clear skies ahead.</div>';
+    }
+
+    function render() {
+      renderSidebar();
+      ['month', 'week', 'day', 'agenda'].forEach((v) => {
+        document.getElementById('view-' + v).classList.toggle('active', state.view === v);
+      });
+
+      const container = document.getElementById('calendarContainer');
+      if (state.view === 'month') renderMonth(container);
+      else if (state.view === 'week') renderWeek(container);
+      else if (state.view === 'day') renderDay(container);
+      else renderAgenda(container);
+    }
+
+    function renderMonth(container) {
+      const todayISO = localISO(getToday());
+      const y = state.cursor.getFullYear(), m = state.cursor.getMonth();
+      document.getElementById('periodLabel').textContent = state.cursor.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+      const first = new Date(y, m, 1, 12);
+      const offset = state.prefs.mondayStart ? (first.getDay() + 6) % 7 : first.getDay();
+      const gridStart = addDays(first, -offset);
+      const gridEnd = addDays(gridStart, 41);
+      const evs = getExpandedEvents(localISO(gridStart), localISO(gridEnd));
+
+      const allHeads = state.prefs.mondayStart
+        ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      const showWkd = state.prefs.showWeekends;
+      const showWkNum = state.prefs.showWeekNumbers;
+      const visibleCols = allHeads.map((h, i) => ({ h, i, isWkd: h === 'Sat' || h === 'Sun' })).filter((c) => showWkd || !c.isWkd);
+      const gridTemplate = (showWkNum ? '34px ' : '') + `repeat(${visibleCols.length}, minmax(0, 1fr))`;
+
+      const headHtml = (showWkNum ? '<div class="month-head-cell" style="text-align:center;">W</div>' : '')
+        + visibleCols.map((c) => `<div class="month-head-cell">${c.h}</div>`).join('');
+
+      let cellsHtml = '';
+      for (let wk = 0; wk < 6; wk++) {
+        const wkStart = addDays(gridStart, wk * 7);
+        if (showWkNum) {
+          cellsHtml += `<div class="wk-num-col">${getISOWeek(wkStart)}</div>`;
+        }
+        for (let col = 0; col < 7; col++) {
+          const d = addDays(wkStart, col);
+          const isWkd = d.getDay() === 0 || d.getDay() === 6;
+          if (!showWkd && isWkd) continue;
+          const iso = localISO(d);
+          const isToday = iso === todayISO;
+          const isPast = iso < todayISO;
+          const dayEvs = evs.filter((e) => e.date === iso);
+
+          cellsHtml += `
+            <div class="day-cell ${d.getMonth() !== m ? 'other-month' : ''}"
+                 data-date="${iso}"
+                 onclick="openEventModal('${iso}')"
+                 ondragover="event.preventDefault();this.classList.add('drag-target')"
+                 ondragleave="this.classList.remove('drag-target')"
+                 ondrop="handleDayDrop(event,'${iso}',this)">
+              <div class="day-top">
+                <span class="day-num ${isToday ? 'today-pill' : ''}">${d.getDate()}</span>
+              </div>
+              ${dayEvs.map((ev) => `
+                <div class="ev-card ${ev.done ? 'done' : ''} ${isPast ? 'is-past' : ''}"
+                     style="--ev-color:${getCatColor(ev.category)}"
+                     draggable="true"
+                     ondragstart="handleEventDragStart(event,'${ev.id}')"
+                     onclick="event.stopPropagation();openEventModal(null,'${ev.id}')">
+                  <span class="ev-dot-indicator"></span>
+                  ${ev.startTime ? `<span class="ev-time">${formatTime(ev.startTime)}</span>` : ''}
+                  <span class="ev-title-txt">${esc(ev.title)}</span>
+                  ${ev.priority === 'high' && !ev.done ? '<span class="ev-prio-flag" title="High priority"></span>' : ''}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = `
+        <div class="month-wrap">
+          <div class="month-head-row" style="grid-template-columns:${gridTemplate};">${headHtml}</div>
+          <div class="month-grid" style="grid-template-columns:${gridTemplate};">${cellsHtml}</div>
+        </div>
+      `;
+    }
+
+    function layoutOverlaps(dayTimedEvents) {
+      // Assign side-by-side columns for overlapping timed events
+      const items = dayTimedEvents.map((ev) => {
+        const s = timeToMin(ev.startTime);
+        const e = ev.endTime ? Math.max(s + 30, timeToMin(ev.endTime)) : s + 60;
+        return { ev, s, e, col: 0, cols: 1 };
+      }).sort((a, b) => a.s - b.s || b.e - a.e);
+
+      const active = [];
+      items.forEach((item) => {
+        for (let i = active.length - 1; i >= 0; i--) {
+          if (active[i].e <= item.s) active.splice(i, 1);
+        }
+        const used = new Set(active.map((a) => a.col));
+        let col = 0;
+        while (used.has(col)) col++;
+        item.col = col;
+        active.push(item);
+        const maxCols = Math.max(...active.map((a) => a.col)) + 1;
+        active.forEach((a) => { a.cols = Math.max(a.cols, maxCols); });
+      });
+      return items;
+    }
+
+    function buildTimelineHTML(days) {
+      const todayISO = localISO(getToday());
+      const startISO = localISO(days[0]);
+      const endISO = localISO(days[days.length - 1]);
+      const evs = getExpandedEvents(startISO, endISO);
+      const colSpec = `58px repeat(${days.length}, minmax(0, 1fr))`;
+
+      const headHtml = `<div class="tl-gutter-head">ALL</div>` + days.map((d) => {
+        const iso = localISO(d);
+        return `
+          <div class="tl-day-head ${iso === todayISO ? 'is-today' : ''}" onclick="jumpToDayView('${iso}')">
+            <span class="dow">${d.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+            <span class="dom mono">${d.getDate()}</span>
+          </div>
+        `;
+      }).join('');
+
+      const alldayHtml = `<div class="tl-gutter-head" style="font-size:9px;">DAY</div>` + days.map((d) => {
+        const iso = localISO(d);
+        const adEvs = evs.filter((e) => e.date === iso && !e.startTime);
+        return `
+          <div class="allday-cell" onclick="openEventModal('${iso}')">
+            ${adEvs.map((ev) => `
+              <div class="ev-card ${ev.done ? 'done' : ''}" style="--ev-color:${getCatColor(ev.category)}" onclick="event.stopPropagation();openEventModal(null,'${ev.id}')">
+                <span class="ev-dot-indicator"></span>
+                <span class="ev-title-txt">${esc(ev.title)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+
+      let gutterHours = '';
+      for (let h = 0; h < 24; h++) {
+        const lbl = h === 0 ? '' : (state.prefs.time24 ? `${pad(h)}:00` : `${h % 12 || 12} ${h >= 12 ? 'PM' : 'AM'}`);
+        gutterHours += `<div class="time-label">${lbl}</div>`;
+      }
+
+      const now = getToday();
+      const nowPct = ((now.getHours() * 60 + now.getMinutes()) / 1440) * 100;
+
+      const dayColsHtml = days.map((d) => {
+        const iso = localISO(d);
+        const timed = layoutOverlaps(evs.filter((e) => e.date === iso && e.startTime));
+        let slots = '';
+        for (let h = 0; h < 24; h++) {
+          const off = h < 8 || h >= 18;
+          slots += `<div class="hour-slot ${off ? 'off-hour' : ''}" onclick="openEventModal('${iso}',null,'${pad(h)}:00')"></div>`;
+        }
+        const evBlocks = timed.map(({ ev, s, e, col, cols }) => {
+          const topPct = (s / 1440) * 100;
+          const heightPct = Math.max(((e - s) / 1440) * 100, 2.2);
+          const widthPct = 100 / cols;
+          const leftPct = col * widthPct;
+          return `
+            <div class="tl-event ${ev.done ? 'done' : ''}"
+                 style="--ev-color:${getCatColor(ev.category)};top:${topPct}%;height:${heightPct}%;left:calc(${leftPct}% + 3px);width:calc(${widthPct}% - 6px);"
+                 onclick="event.stopPropagation();openEventModal(null,'${ev.id}')">
+              <div class="tl-ev-title">${esc(ev.title)}</div>
+              <div class="tl-ev-meta">${formatTime(ev.startTime)}${ev.notes ? ' · ' + esc(ev.notes) : ''}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="day-col">
+            ${slots}
+            ${evBlocks}
+            ${iso === todayISO ? `<div class="now-line" style="top:${nowPct}%;"></div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="timeline-shell">
+          <div class="timeline-header" style="grid-template-columns:${colSpec};">${headHtml}</div>
+          <div class="allday-strip" style="grid-template-columns:${colSpec};">${alldayHtml}</div>
+          <div class="timeline-scroll" id="timelineScroll">
+            <div class="timeline-body" style="grid-template-columns:${colSpec};">
+              <div class="time-gutter">${gutterHours}</div>
+              ${dayColsHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function scrollTimelineToMorning() {
+      const el = document.getElementById('timelineScroll');
+      if (el) {
+        const hourH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hour-h')) || 58;
+        el.scrollTop = hourH * 7.5;
+      }
+    }
+
+    function renderWeek(container) {
+      const offset = state.prefs.mondayStart ? (state.cursor.getDay() + 6) % 7 : state.cursor.getDay();
+      const start = addDays(state.cursor, -offset);
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(start, i);
+        if (!state.prefs.showWeekends && (d.getDay() === 0 || d.getDay() === 6)) continue;
+        days.push(d);
+      }
+      const end = days[days.length - 1];
+      document.getElementById('periodLabel').textContent =
+        `${days[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+      container.innerHTML = buildTimelineHTML(days);
+      scrollTimelineToMorning();
+    }
+
+    function renderDay(container) {
+      const d = state.cursor;
+      const iso = localISO(d);
+      document.getElementById('periodLabel').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      const dayEvs = getExpandedEvents(iso, iso);
+      const totalMins = dayEvs.reduce((acc, e) => acc + (e.startTime ? Math.max(30, (e.endTime ? timeToMin(e.endTime) : timeToMin(e.startTime) + 60) - timeToMin(e.startTime)) : 0), 0);
+      const highCount = dayEvs.filter((e) => e.priority === 'high' && !e.done).length;
+      const noteVal = state.dailyNotes[iso] || '';
+
+      container.innerHTML = `
+        <div class="day-split">
+          ${buildTimelineHTML([d])}
+          <div class="day-brief">
+            <div>
+              <div class="sidebar-section-head"><span>Day Brief</span><span class="mono">${iso}</span></div>
+              <div class="stat-strip">
+                <div class="stat-box"><div class="stat-val">${dayEvs.length}</div><div class="stat-lbl">Items</div></div>
+                <div class="stat-box"><div class="stat-val">${(totalMins / 60).toFixed(1)}h</div><div class="stat-lbl">Booked</div></div>
+                <div class="stat-box"><div class="stat-val" style="color:var(--accent);">${highCount}</div><div class="stat-lbl">Priority</div></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="sidebar-section-head"><span>Checklist</span></div>
+              ${dayEvs.length ? dayEvs.map((ev) => `
+                <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border-subtle);">
+                  <span class="check-circle ${ev.done ? 'checked' : ''}" onclick="quickToggleDone('${ev.id}')">${ev.done ? '✓' : ''}</span>
+                  <div style="flex:1;min-width:0;cursor:pointer;" onclick="openEventModal(null,'${ev.id}')">
+                    <div style="font-weight:500;${ev.done ? 'text-decoration:line-through;opacity:0.5;' : ''}">${esc(ev.title)}</div>
+                    <div class="mono" style="font-size:10.5px;color:var(--ink-muted);">${ev.startTime ? formatTime(ev.startTime) : 'All day'} · ${esc(ev.category)}</div>
+                  </div>
+                </div>
+              `).join('') : '<div style="font-size:12px;color:var(--ink-muted);">Nothing scheduled for this day.</div>'}
+            </div>
+
+            <div class="field" style="flex:1;">
+              <label>Daily Scratchpad</label>
+              <textarea style="flex:1;min-height:140px;resize:none;" placeholder="Jot down focus goals or quick notes for ${iso}..." oninput="saveDailyNote('${iso}', this.value)">${esc(noteVal)}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+      scrollTimelineToMorning();
+    }
+
+    function renderAgenda(container) {
+      const todayISO = localISO(getToday());
+      const startISO = localISO(addDays(state.cursor, -7));
+      const endISO = localISO(addDays(state.cursor, 60));
+      const evs = getExpandedEvents(startISO, endISO);
+      document.getElementById('periodLabel').textContent = 'Upcoming Schedule';
+
+      const grouped = {};
+      evs.forEach((e) => { (grouped[e.date] = grouped[e.date] || []).push(e); });
+      const dates = Object.keys(grouped).sort();
+
+      const relLabel = (iso) => {
+        const diff = Math.round((parseISO(iso) - parseISO(todayISO)) / 86400000);
+        if (diff === 0) return 'Today';
+        if (diff === 1) return 'Tomorrow';
+        if (diff === -1) return 'Yesterday';
+        return diff > 0 ? `In ${diff} days` : `${Math.abs(diff)} days ago`;
+      };
+
+      const html = dates.length ? dates.map((iso) => `
+        <div>
+          <div class="agenda-day-head">
+            <span class="display-font" style="font-size:16px;font-weight:600;color:${iso === todayISO ? 'var(--accent)' : 'var(--ink-primary)'};">
+              ${parseISO(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+            </span>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted);">${relLabel(iso)}</span>
+          </div>
+          ${grouped[iso].map((ev) => `
+            <div class="agenda-card ${ev.done ? 'done' : ''}" style="--ev-color:${getCatColor(ev.category)}" onclick="openEventModal(null,'${ev.id}')">
+              <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                <span class="check-circle ${ev.done ? 'checked' : ''}" onclick="event.stopPropagation();quickToggleDone('${ev.id}')">${ev.done ? '✓' : ''}</span>
+                <div style="min-width:0;">
+                  <div class="ag-title" style="font-weight:500;font-size:13.5px;">${esc(ev.title)}</div>
+                  <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">
+                    ${esc(ev.category)}${ev.notes ? ' · ' + esc(ev.notes) : ''}${ev.recurrence && ev.recurrence !== 'none' ? ' · Repeats ' + ev.recurrence : ''}
+                  </div>
+                </div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div class="mono" style="font-size:11.5px;">${ev.startTime ? formatTime(ev.startTime) + (ev.endTime ? ' – ' + formatTime(ev.endTime) : '') : 'All day'}</div>
+                ${ev.priority === 'high' ? '<span class="mono" style="font-size:9.5px;color:var(--accent);">PRIORITY</span>' : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('') : '<div style="color:var(--ink-muted);text-align:center;padding:60px 0;">No upcoming events match your current filters.</div>';
+
+      container.innerHTML = `<div class="agenda-scroll"><div class="agenda-inner">${html}</div></div>`;
+    }
+
+    /* ============================================================
+       NAVIGATION, DRAG RESCHEDULE & EVENT CRUD
+    ============================================================ */
+    function setView(v) { state.view = v; render(); }
+    function setPriorityFilter(p) { state.priorityFilter = p; render(); }
+    function goToday() { state.cursor = new Date(getToday().getFullYear(), getToday().getMonth(), getToday().getDate(), 12); render(); }
+    function jumpToDate(iso) { state.cursor = parseISO(iso); render(); }
+    function jumpToDayView(iso) { state.cursor = parseISO(iso); state.view = 'day'; render(); }
+    function shiftPeriod(dir) {
+      if (state.view === 'month') state.cursor = new Date(state.cursor.getFullYear(), state.cursor.getMonth() + dir, 1, 12);
+      else if (state.view === 'week') state.cursor = addDays(state.cursor, dir * 7);
+      else state.cursor = addDays(state.cursor, dir);
+      render();
+    }
+    function toggleMobileSidebar() { document.getElementById('sidebar').classList.toggle('mobile-open'); }
+    function saveDailyNote(iso, val) { state.dailyNotes[iso] = val; persist(); }
+
+    let draggedEventId = null;
+    function handleEventDragStart(e, id) {
+      draggedEventId = id;
+      e.dataTransfer.setData('text/plain', id);
+    }
+    function handleDayDrop(e, newISO, el) {
+      e.preventDefault();
+      el.classList.remove('drag-target');
+      const id = draggedEventId || e.dataTransfer.getData('text/plain');
+      if (!id) return;
+      const target = state.events.find((x) => x.id === id);
+      if (!target || target.date === newISO) return;
+      captureUndo();
+      target.date = newISO;
+      persist();
+      render();
+      showToast(`Moved "${target.title}" to ${newISO}`, true);
+      draggedEventId = null;
+    }
+
+    function toggleCat(idx) { state.categories[idx].visible = !state.categories[idx].visible; persist(); render(); }
+    function removeCat(idx) {
+      const cat = state.categories[idx];
+      if (!confirm(`Remove "${cat.name}" calendar? Existing events will move to ${state.categories[0 === idx ? 1 : 0].name}.`)) return;
+      const fallback = state.categories[idx === 0 ? 1 : 0].name;
+      state.events = state.events.map((e) => e.category === cat.name ? { ...e, category: fallback } : e);
+      state.categories.splice(idx, 1);
+      persist();
+      render();
+    }
+    function openCategoryModal() {
+      document.getElementById('newCatName').value = '';
+      document.getElementById('categoryModal').classList.add('open');
+      setTimeout(() => document.getElementById('newCatName').focus(), 40);
+    }
+    function saveNewCategory() {
+      const name = document.getElementById('newCatName').value.trim();
+      const color = document.getElementById('newCatColor').value;
+      if (!name) return;
+      if (!state.categories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+        state.categories.push({ name, color, visible: true });
+        persist();
+      }
+      closeModals();
+      render();
+    }
+
+    function openEventModal(dateStr = null, eventId = null, startTimeStr = null) {
+      const catSel = document.getElementById('evCategory');
+      catSel.innerHTML = state.categories.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+
+      if (eventId) {
+        const ev = state.events.find((e) => e.id === eventId);
+        if (!ev) return;
+        document.getElementById('eventModalTitle').textContent = 'Edit Event';
+        document.getElementById('editEventId').value = ev.id;
+        document.getElementById('evTitle').value = ev.title;
+        document.getElementById('evDate').value = ev.date;
+        document.getElementById('evCategory').value = ev.category;
+        document.getElementById('evStart').value = ev.startTime || '';
+        document.getElementById('evEnd').value = ev.endTime || '';
+        document.getElementById('evRecurrence').value = ev.recurrence || 'none';
+        document.getElementById('evPriority').value = ev.priority || 'normal';
+        document.getElementById('evNotes').value = ev.notes || '';
+        document.getElementById('deleteEvBtn').style.display = 'inline-flex';
+        const doneBtn = document.getElementById('toggleDoneBtn');
+        doneBtn.style.display = 'inline-flex';
+        doneBtn.textContent = ev.done ? 'Mark Open' : 'Mark Done';
+        const src = document.getElementById('evSourceTag');
+        if (ev.source) { src.textContent = `SOURCE · ${ev.source}`; src.style.display = 'block'; }
+        else { src.style.display = 'none'; }
+      } else {
+        document.getElementById('eventModalTitle').textContent = 'New Event';
+        document.getElementById('editEventId').value = '';
+        document.getElementById('evTitle').value = '';
+        document.getElementById('evDate').value = dateStr || localISO(state.cursor);
+        document.getElementById('evStart').value = startTimeStr || '09:00';
+        const endH = startTimeStr ? pad((parseInt(startTimeStr.split(':')[0], 10) + 1) % 24) + ':00' : '10:00';
+        document.getElementById('evEnd').value = endH;
+        document.getElementById('evRecurrence').value = 'none';
+        document.getElementById('evPriority').value = 'normal';
+        document.getElementById('evNotes').value = '';
+        document.getElementById('deleteEvBtn').style.display = 'none';
+        document.getElementById('toggleDoneBtn').style.display = 'none';
+        document.getElementById('evSourceTag').style.display = 'none';
+      }
+      document.getElementById('eventModal').classList.add('open');
+      setTimeout(() => document.getElementById('evTitle').focus(), 40);
+    }
+
+    function saveEvent() {
+      const id = document.getElementById('editEventId').value;
+      const title = document.getElementById('evTitle').value.trim();
+      if (!title) return;
+      const existing = id ? state.events.find((e) => e.id === id) : null;
+      const payload = {
+        id: id || 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        title,
+        date: document.getElementById('evDate').value || localISO(getToday()),
+        category: document.getElementById('evCategory').value,
+        startTime: document.getElementById('evStart').value,
+        endTime: document.getElementById('evEnd').value,
+        recurrence: document.getElementById('evRecurrence').value,
+        priority: document.getElementById('evPriority').value,
+        notes: document.getElementById('evNotes').value.trim(),
+        done: existing ? !!existing.done : false,
+        source: existing ? existing.source : ''
+      };
+      if (id) state.events = state.events.map((e) => (e.id === id ? payload : e));
+      else state.events.push(payload);
+      persist();
+      closeModals();
+      render();
+      showToast(id ? 'Event updated' : 'Event added');
+    }
+
+    function deleteCurrentEvent() {
+      const id = document.getElementById('editEventId').value;
+      const target = state.events.find((e) => e.id === id);
+      captureUndo();
+      state.events = state.events.filter((e) => e.id !== id);
+      persist();
+      closeModals();
+      render();
+      showToast(`Deleted "${target?.title || 'event'}"`, true);
+    }
+
+    function toggleCurrentEventDone() {
+      const id = document.getElementById('editEventId').value;
+      quickToggleDone(id);
+      closeModals();
+    }
+
+    function quickToggleDone(id) {
+      state.events = state.events.map((e) => (e.id === id ? { ...e, done: !e.done } : e));
+      persist();
+      render();
+    }
+
+    /* ============================================================
+       INVITE VERIFICATION & SCHEDULE SYNC ENGINE
+    ============================================================ */
+    function openDrawer(id) {
+      closeDrawers();
+      document.getElementById(id).classList.add('open');
+    }
+    function closeDrawers() {
+      document.querySelectorAll('.drawer').forEach((d) => d.classList.remove('open'));
+    }
+    function openInviteModal() {
+      document.getElementById('inviteCodeInput').value = state.inviteCode;
+      document.getElementById('inviteMsg').style.display = 'none';
+      document.getElementById('clearKeyBtn').style.display = state.inviteCode ? 'inline-flex' : 'none';
+      document.getElementById('inviteModal').classList.add('open');
+      setTimeout(() => document.getElementById('inviteCodeInput').focus(), 40);
+    }
+    function closeModals() {
+      document.querySelectorAll('.backdrop').forEach((b) => b.classList.remove('open'));
+    }
+    function clearInviteKey() {
+      state.inviteCode = '';
+      localStorage.removeItem(STORAGE_KEYS.invite);
+      applyPrefs();
+      closeModals();
+      showToast('Invite key removed');
+    }
+
+    async function verifyAndSaveInvite() {
+      const input = document.getElementById('inviteCodeInput').value.trim().toUpperCase();
+      const msg = document.getElementById('inviteMsg');
+      const btn = document.getElementById('verifyInviteBtn');
+      if (!input) {
+        msg.textContent = 'Please enter an invite key.';
+        msg.style.color = 'var(--danger)';
+        msg.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      msg.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ inviteCode: input })
+        });
+        const data = await res.json();
+        if (res.ok && data.valid) {
+          state.inviteCode = input;
+          localStorage.setItem(STORAGE_KEYS.invite, input);
+          applyPrefs();
+          closeModals();
+          showToast('Invite key verified — Schedule Sync unlocked');
+        } else {
+          msg.textContent = data.error || 'Invalid invite key.';
+          msg.style.color = 'var(--danger)';
+          msg.style.display = 'block';
+        }
+      } catch (e) {
+        // Local file preview fallback when not running on Vercel
+        state.inviteCode = input;
+        localStorage.setItem(STORAGE_KEYS.invite, input);
+        applyPrefs();
+        closeModals();
+        showToast('Invite key saved locally');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Unlock';
+      }
+    }
+
+    function compressImageToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxDim = 1600;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const errEl = document.getElementById('syncError');
+      errEl.style.display = 'none';
+
+      // Direct local .ICS import option
+      if (file.name.toLowerCase().endsWith('.ics')) {
+        const text = await file.text();
+        const imported = parseICSToChanges(text, file.name);
+        renderDiff(imported, `Read ${imported.length} item(s) directly from ${file.name}.`);
+        return;
+      }
+
+      // Plain text files read directly
+      if (file.type.startsWith('text/') || /\.(txt|csv|md)$/i.test(file.name)) {
+        const text = await file.text();
+        document.getElementById('syncTextInput').value = text.slice(0, 30000);
+        state.uploadedFile = { name: file.name, isText: true };
+        document.getElementById('selectedFileName').textContent = `Loaded text: ${file.name}`;
+        return;
+      }
+
+      // Images: client-side compression so phone photos never fail upload limits
+      if (file.type.startsWith('image/')) {
+        document.getElementById('selectedFileName').textContent = `Optimizing ${file.name}...`;
+        const compressed = await compressImageToBase64(file);
+        state.uploadedFile = { name: file.name, mimeType: compressed.mimeType, base64: compressed.base64 };
+        document.getElementById('selectedFileName').textContent = `Ready: ${file.name}`;
+        return;
+      }
+
+      // PDFs & other documents
+      if (file.size > 3.5 * 1024 * 1024) {
+        errEl.textContent = 'File is over 3.5 MB. Please upload a smaller PDF or paste the schedule text directly.';
+        errEl.style.display = 'block';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.uploadedFile = {
+          name: file.name,
+          mimeType: file.type || 'application/pdf',
+          base64: reader.result.split(',')[1]
+        };
+        document.getElementById('selectedFileName').textContent = `Ready: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Window-wide file drag-and-drop
+    window.addEventListener('dragover', (e) => {
+      if (draggedEventId) return;
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+        document.getElementById('dragShield').classList.add('active');
+      }
+    });
+    window.addEventListener('dragleave', (e) => {
+      if (e.relatedTarget === null) document.getElementById('dragShield').classList.remove('active');
+    });
+    window.addEventListener('drop', (e) => {
+      if (draggedEventId) return;
+      if (e.dataTransfer?.files?.length) {
+        e.preventDefault();
+        document.getElementById('dragShield').classList.remove('active');
+        openDrawer('syncDrawer');
+        handleFileSelect({ target: { files: e.dataTransfer.files } });
+      }
+    });
+
+    async function runSync() {
+      const errEl = document.getElementById('syncError');
+      errEl.style.display = 'none';
+
+      if (!state.inviteCode) {
+        openInviteModal();
+        return;
+      }
+
+      const textInput = document.getElementById('syncTextInput').value.trim();
+      if (!textInput && (!state.uploadedFile || state.uploadedFile.isText)) {
+        errEl.textContent = 'Drop a file or paste schedule notes first.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const btn = document.getElementById('analyzeBtn');
+      btn.textContent = 'Checking schedule...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            inviteCode: state.inviteCode,
+            currentEvents: state.events,
+            categories: state.categories.map((c) => c.name),
+            textInput,
+            fileBase64: state.uploadedFile?.base64 || null,
+            mimeType: state.uploadedFile?.mimeType || null,
+            fileName: state.uploadedFile?.name || null,
+            clientDate: localISO(getToday())
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not reconcile schedule.');
+        const srcName = state.uploadedFile?.name || 'Schedule Sync';
+        const changes = (data.changes || []).map((c) => ({ ...c, source: srcName }));
+        renderDiff(changes, data.summary);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+      } finally {
+        btn.textContent = 'Check for Changes';
+        btn.disabled = false;
+      }
+    }
+
+    function loadSampleStep(step) {
+      const t = getToday();
+      if (step === 1) {
+        renderDiff([
+          {
+            action: 'NEW', existingEventId: null, title: 'Engineering Design Lab',
+            date: localISO(addDays(t, 2)), startTime: '13:00', endTime: '15:00',
+            category: 'School', priority: 'normal', recurrence: 'weekly',
+            notes: 'Room 112 · Bring laptop', reason: 'New recurring session found in syllabus',
+            source: 'Fall_Syllabus.pdf'
+          },
+          {
+            action: 'NEW', existingEventId: null, title: 'Problem Set 4 Due',
+            date: localISO(addDays(t, 6)), startTime: '23:59', endTime: '',
+            category: 'Deadlines', priority: 'high', recurrence: 'none',
+            notes: 'Submit online portal', reason: 'New assignment deadline extracted',
+            source: 'Fall_Syllabus.pdf'
+          }
+        ], '2 new items found in Fall_Syllabus.pdf.');
+      } else {
+        const midterm = state.events.find((e) => e.title.toLowerCase().includes('midterm'));
+        const lab = state.events.find((e) => e.title.toLowerCase().includes('lab'));
+        const items = [];
+        if (midterm) {
+          items.push({
+            action: 'MOVED', existingEventId: midterm.id, title: midterm.title,
+            date: localISO(addDays(parseISO(midterm.date), 4)), startTime: '10:00', endTime: '11:30',
+            category: midterm.category, priority: 'high', recurrence: 'none',
+            notes: 'Moved to Auditorium B', reason: `Rescheduled from ${midterm.date} to ${localISO(addDays(parseISO(midterm.date), 4))}`,
+            source: 'Schedule_Update.pdf'
+          });
+        }
+        if (lab) {
+          items.push({
+            action: 'CANCELED', existingEventId: lab.id, title: lab.title,
+            date: lab.date, startTime: lab.startTime, endTime: lab.endTime,
+            category: lab.category, priority: 'normal', recurrence: 'none',
+            notes: lab.notes, reason: 'Session canceled per announcement',
+            source: 'Schedule_Update.pdf'
+          });
+        }
+        items.push({
+          action: 'NEW', existingEventId: null, title: 'Pre-Exam Review Session',
+          date: localISO(addDays(t, 5)), startTime: '17:00', endTime: '18:15',
+          category: 'School', priority: 'normal', recurrence: 'none',
+          notes: 'Optional Q&A · Study Hall', reason: 'Added from update note',
+          source: 'Schedule_Update.pdf'
+        });
+        renderDiff(items, `${items.length} schedule updates reconciled without duplicates.`);
+      }
+    }
+
+    function renderDiff(changes, summaryText = '') {
+      state.pendingChanges = changes.map((c) => ({ ...c, _selected: true }));
+      const box = document.getElementById('diffResults');
+      const list = document.getElementById('diffList');
+      document.getElementById('diffCount').textContent = `${changes.length} found`;
+      document.getElementById('diffSummary').textContent = summaryText || '';
+
+      if (!changes.length) {
+        list.innerHTML = '<div style="font-size:12px;color:var(--ink-muted);padding:8px 0;">Your schedule is already up to date.</div>';
+      } else {
+        list.innerHTML = state.pendingChanges.map((c, idx) => {
+          const oldEv = c.existingEventId ? state.events.find((e) => e.id === c.existingEventId) : null;
+          return `
+            <div class="diff-card">
+              <input type="checkbox" checked onchange="state.pendingChanges[${idx}]._selected = this.checked" />
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span class="tag ${c.action}">${c.action}</span>
+                  <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${c.date}${c.startTime ? ' · ' + formatTime(c.startTime) : ''}</span>
+                </div>
+                <div style="font-weight:500;font-size:13px;">${esc(c.title)}</div>
+                ${oldEv && c.action === 'MOVED' ? `<div class="mono" style="font-size:10.5px;color:var(--ink-muted);"><span style="text-decoration:line-through;">${oldEv.date} ${oldEv.startTime ? formatTime(oldEv.startTime) : ''}</span> &rarr; <span style="color:var(--accent);">${c.date} ${c.startTime ? formatTime(c.startTime) : ''}</span></div>` : ''}
+                <div style="font-size:11.5px;color:var(--ink-muted);">${esc(c.reason || c.notes || '')}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      box.style.display = 'flex';
+    }
+
+    function applySelectedChanges() {
+      const selected = state.pendingChanges.filter((c) => c._selected);
+      if (!selected.length) { clearDiff(); return; }
+      captureUndo();
+
+      selected.forEach((c) => {
+        if (c.action === 'NEW') {
+          state.events.push({
+            id: 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            title: c.title,
+            date: c.date,
+            startTime: c.startTime || '',
+            endTime: c.endTime || '',
+            category: state.categories.some((cat) => cat.name === c.category) ? c.category : state.categories[0].name,
+            priority: c.priority || 'normal',
+            recurrence: c.recurrence || 'none',
+            done: false,
+            notes: c.notes || '',
+            source: c.source || 'Schedule Sync'
+          });
+        } else if (c.action === 'MOVED' && c.existingEventId) {
+          state.events = state.events.map((e) => e.id === c.existingEventId ? {
+            ...e,
+            title: c.title || e.title,
+            date: c.date || e.date,
+            startTime: c.startTime !== undefined ? c.startTime : e.startTime,
+            endTime: c.endTime !== undefined ? c.endTime : e.endTime,
+            priority: c.priority || e.priority,
+            notes: c.notes || e.notes,
+            source: c.source || e.source
+          } : e);
+        } else if (c.action === 'CANCELED' && c.existingEventId) {
+          state.events = state.events.filter((e) => e.id !== c.existingEventId);
+        }
+      });
+
+      persist();
+      clearDiff();
+      clearSyncInputs();
+      closeDrawers();
+      render();
+      showToast(`Applied ${selected.length} schedule update${selected.length === 1 ? '' : 's'}`, true);
+    }
+
+    function clearDiff() {
+      state.pendingChanges = [];
+      document.getElementById('diffResults').style.display = 'none';
+    }
+    function clearSyncInputs() {
+      state.uploadedFile = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('selectedFileName').textContent = 'PDF, PNG, JPG, TXT, CSV, or .ICS';
+      document.getElementById('syncTextInput').value = '';
+      document.getElementById('syncError').style.display = 'none';
+    }
+
+    /* ============================================================
+       COMMAND PALETTE (⌘K) + QUICK NATURAL ADD
+    ============================================================ */
+    function openCmdPalette() {
+      document.getElementById('cmdInput').value = '';
+      state.cmdIndex = 0;
+      document.getElementById('cmdModal').classList.add('open');
+      renderCmdList();
+      setTimeout(() => document.getElementById('cmdInput').focus(), 30);
+    }
+
+    function parseQuickAdd(raw) {
+      const text = raw.trim();
+      if (!text) return null;
+      const t = getToday();
+      let date = localISO(t);
+      let startTime = '';
+      let title = text;
+
+      if (/\btomorrow\b/i.test(title)) {
+        date = localISO(addDays(t, 1));
+        title = title.replace(/\btomorrow\b/i, '');
+      } else if (/\btoday\b/i.test(title)) {
+        title = title.replace(/\btoday\b/i, '');
+      } else {
+        const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        for (let i = 0; i < 7; i++) {
+          const rx = new RegExp(`\\b${days[i]}\\b`, 'i');
+          if (rx.test(title)) {
+            const diff = (i - t.getDay() + 7) % 7 || 7;
+            date = localISO(addDays(t, diff));
+            title = title.replace(rx, '');
+            break;
+          }
+        }
+      }
+
+      const timeMatch = title.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+      if (timeMatch) {
+        let h = parseInt(timeMatch[1], 10);
+        const m = parseInt(timeMatch[2] || '0', 10);
+        const ap = timeMatch[3].toLowerCase();
+        if (ap === 'pm' && h < 12) h += 12;
+        if (ap === 'am' && h === 12) h = 0;
+        startTime = `${pad(h)}:${pad(m)}`;
+        title = title.replace(timeMatch[0], '');
+      }
+
+      title = title.replace(/\s+/g, ' ').trim();
+      if (!title) return null;
+      return { title, date, startTime };
+    }
+
+    function getCmdItems() {
+      const q = document.getElementById('cmdInput').value.trim();
+      const ql = q.toLowerCase();
+      const items = [];
+
+      if (q.length >= 2) {
+        const qa = parseQuickAdd(q);
+        if (qa) {
+          items.push({
+            label: `Quick add "${qa.title}"`,
+            meta: `${qa.date}${qa.startTime ? ' · ' + formatTime(qa.startTime) : ''}`,
+            run: () => {
+              state.events.push({
+                id: 'ev-' + Date.now(),
+                title: qa.title,
+                date: qa.date,
+                startTime: qa.startTime,
+                endTime: qa.startTime ? `${pad((parseInt(qa.startTime.split(':')[0], 10) + 1) % 24)}:${qa.startTime.split(':')[1]}` : '',
+                category: state.categories[0].name,
+                priority: 'normal',
+                recurrence: 'none',
+                done: false,
+                notes: '',
+                source: 'Quick Add'
+              });
+              persist();
+              closeModals();
+              render();
+              showToast(`Added "${qa.title}"`);
+            }
+          });
+        }
+      }
+
+      const actions = [
+        { label: 'Open Schedule Sync', meta: 'Drop files or notes', run: () => { closeModals(); openDrawer('syncDrawer'); } },
+        { label: 'Create New Event', meta: 'N', run: () => { closeModals(); openEventModal(); } },
+        { label: 'Customize Workspace', meta: 'Themes & layout', run: () => { closeModals(); openDrawer('customDrawer'); } },
+        { label: 'Switch to Month View', meta: 'M', run: () => { closeModals(); setView('month'); } },
+        { label: 'Switch to Week View', meta: 'W', run: () => { closeModals(); setView('week'); } },
+        { label: 'Switch to Day Focus', meta: 'D', run: () => { closeModals(); setView('day'); } },
+        { label: 'Switch to Agenda View', meta: 'A', run: () => { closeModals(); setView('agenda'); } },
+        { label: 'Jump to Today', meta: 'T', run: () => { closeModals(); goToday(); } },
+        { label: 'Export .ICS Calendar', meta: 'Download', run: () => { closeModals(); exportICS(); } }
+      ];
+
+      actions.filter((a) => !ql || a.label.toLowerCase().includes(ql)).forEach((a) => items.push(a));
+
+      state.events
+        .filter((e) => !ql || e.title.toLowerCase().includes(ql) || (e.notes || '').toLowerCase().includes(ql))
+        .slice(0, 8)
+        .forEach((ev) => {
+          items.push({
+            label: ev.title,
+            meta: `${ev.date}${ev.startTime ? ' · ' + formatTime(ev.startTime) : ''} · ${ev.category}`,
+            run: () => { closeModals(); jumpToDate(ev.date); openEventModal(null, ev.id); }
+          });
+        });
+
+      return items;
+    }
+
+    function renderCmdList() {
+      const items = getCmdItems();
+      state.cmdIndex = Math.min(state.cmdIndex, Math.max(0, items.length - 1));
+      window._cmdItems = items;
+      document.getElementById('cmdList').innerHTML = items.map((it, i) => `
+        <div class="cmd-item ${i === state.cmdIndex ? 'active' : ''}" onclick="window._cmdItems[${i}].run()">
+          <span style="font-weight:500;">${esc(it.label)}</span>
+          <span class="mono" style="font-size:11px;color:var(--ink-muted);">${esc(it.meta)}</span>
+        </div>
+      `).join('') || '<div style="padding:14px;color:var(--ink-muted);text-align:center;">No matches</div>';
+    }
+
+    function handleCmdKey(e) {
+      const items = window._cmdItems || [];
+      if (e.key === 'ArrowDown') { e.preventDefault(); state.cmdIndex = (state.cmdIndex + 1) % Math.max(1, items.length); renderCmdList(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); state.cmdIndex = (state.cmdIndex - 1 + items.length) % Math.max(1, items.length); renderCmdList(); }
+      else if (e.key === 'Enter' && items[state.cmdIndex]) { e.preventDefault(); items[state.cmdIndex].run(); }
+    }
+
+    /* ============================================================
+       .ICS IMPORT / EXPORT & JSON BACKUP + UNDO TOAST
+    ============================================================ */
+    function parseICSToChanges(icsText, fileName) {
+      const blocks = icsText.split(/BEGIN:VEVENT/i).slice(1);
+      const changes = [];
+      blocks.forEach((blk) => {
+        const getField = (name) => {
+          const m = blk.match(new RegExp(`^${name}[^:]*:(.*)$`, 'mi'));
+          return m ? m[1].trim().replace(/\\n/g, ' ').replace(/\\,/g, ',') : '';
+        };
+        const summary = getField('SUMMARY');
+        const dtstart = getField('DTSTART');
+        const dtend = getField('DTEND');
+        const desc = getField('DESCRIPTION');
+        const loc = getField('LOCATION');
+        if (!summary || !dtstart) return;
+
+        const dm = dtstart.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
+        if (!dm) return;
+        const date = `${dm[1]}-${dm[2]}-${dm[3]}`;
+        const startTime = dm[4] ? `${dm[4]}:${dm[5]}` : '';
+        const em = dtend.match(/T(\d{2})(\d{2})/);
+        const endTime = em ? `${em[1]}:${em[2]}` : '';
+
+        const dup = state.events.find((e) => e.title.toLowerCase() === summary.toLowerCase() && e.date === date && (e.startTime || '') === startTime);
+        if (dup) return;
+
+        const existingSameTitle = state.events.find((e) => e.title.toLowerCase() === summary.toLowerCase());
+        changes.push({
+          action: existingSameTitle ? 'MOVED' : 'NEW',
+          existingEventId: existingSameTitle ? existingSameTitle.id : null,
+          title: summary,
+          date,
+          startTime,
+          endTime,
+          category: state.categories[0].name,
+          priority: /exam|midterm|final|due|deadline/i.test(summary) ? 'high' : 'normal',
+          recurrence: 'none',
+          notes: [loc, desc].filter(Boolean).join(' · ').slice(0, 140),
+          reason: existingSameTitle ? `Updated from ${fileName}` : `Imported from ${fileName}`,
+          source: fileName
+        });
+      });
+      return changes;
+    }
+
+    async function handleDirectICSImport(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      openDrawer('syncDrawer');
+      const changes = parseICSToChanges(text, file.name);
+      renderDiff(changes, `Reconciled ${changes.length} update(s) from ${file.name}.`);
+      e.target.value = '';
+    }
+
+    function exportICS() {
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cadence//Private Beta v1.0//EN', 'CALSCALE:GREGORIAN'];
+      state.events.forEach((ev) => {
+        const d = ev.date.replace(/-/g, '');
+        const dtStart = ev.startTime ? `DTSTART:${d}T${ev.startTime.replace(':', '')}00` : `DTSTART;VALUE=DATE:${d}`;
+        const dtEnd = ev.endTime ? `DTEND:${d}T${ev.endTime.replace(':', '')}00` : '';
+        lines.push('BEGIN:VEVENT', `UID:${ev.id}@cadence`, dtStart);
+        if (dtEnd) lines.push(dtEnd);
+        lines.push(`SUMMARY:${ev.title.replace(/,/g, '\\,')}`, `CATEGORIES:${ev.category}`, `DESCRIPTION:${(ev.notes || '').replace(/\n/g, '\\n')}`, 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      downloadBlob(lines.join('\r\n'), 'cadence-schedule.ics', 'text/calendar');
+      showToast('Exported cadence-schedule.ics');
+    }
+
+    function exportWorkspaceJSON() {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), events: state.events, categories: state.categories, prefs: state.prefs, dailyNotes: state.dailyNotes };
+      downloadBlob(JSON.stringify(payload, null, 2), 'cadence-backup.json', 'application/json');
+      showToast('Workspace backup downloaded');
+    }
+
+    async function importWorkspaceJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        captureUndo();
+        if (Array.isArray(data.events)) state.events = data.events;
+        if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
+        if (data.prefs) state.prefs = { ...DEFAULT_PREFS, ...data.prefs };
+        if (data.dailyNotes) state.dailyNotes = data.dailyNotes;
+        persist();
+        applyPrefs();
+        render();
+        showToast('Workspace restored', true);
+      } catch (err) {
+        showToast('Invalid backup file');
+      }
+      e.target.value = '';
+    }
+
+    function downloadBlob(content, filename, type) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.download = filename;
+      a.click();
+    }
+
+    function captureUndo() {
+      state.undoSnapshot = JSON.stringify(state.events);
+    }
+
+    function performUndo() {
+      if (!state.undoSnapshot) return;
+      state.events = JSON.parse(state.undoSnapshot);
+      state.undoSnapshot = null;
+      persist();
+      render();
+      showToast('Change undone');
+    }
+
+    function showToast(message, withUndo = false) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span>${esc(message)}</span>${withUndo ? '<button class="ghost" style="padding:2px 7px;color:var(--accent);font-weight:600;" onclick="performUndo();this.parentElement.remove()">Undo</button>' : ''}`;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), withUndo ? 6000 : 3200);
+    }
+
+    /* ============================================================
+       KEYBOARD SHORTCUTS & LIVE CLOCK
+    ============================================================ */
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCmdPalette();
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeModals();
+        closeDrawers();
+        document.getElementById('sidebar').classList.remove('mobile-open');
+        return;
+      }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+      const k = e.key.toLowerCase();
+      if (k === 'm') setView('month');
+      else if (k === 'w') setView('week');
+      else if (k === 'd') setView('day');
+      else if (k === 'a') setView('agenda');
+      else if (k === 't') goToday();
+      else if (k === 'n') openEventModal();
+      else if (k === 's') openDrawer('syncDrawer');
+      else if (k === 'c') openDrawer('customDrawer');
+      else if (k === '/') { e.preventDefault(); openCmdPalette(); }
+      else if (e.key === 'ArrowLeft') shiftPeriod(-1);
+      else if (e.key === 'ArrowRight') shiftPeriod(1);
+    });
+
+    // Update current-time needle every 60s when in Week/Day view
+    setInterval(() => {
+      if (state.view === 'week' || state.view === 'day') render();
+    }, 60000);
+
+    // Boot
+    applyPrefs();
+    render();
+  </script>
+</body>
+</html>

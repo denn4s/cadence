@@ -1,0 +1,16 @@
+{
+  "name": "Cadence",
+  "short_name": "Cadence",
+  "description": "A clearer calendar built for effortless organization.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0C0D10",
+  "theme_color": "#0C0D10",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
