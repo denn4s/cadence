@@ -24,16 +24,16 @@
       --ink-muted: #848791;
       --accent: #E85D3F;
       --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
-      --accent-border: color-mix(in srgb, var(--accent) 42%, transparent);
+      --accent-border: color-mix(in srgb, var(--accent) 45%, transparent);
       --success: #3FB950;
       --danger: #F85149;
       --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       --radius: 8px;
-      --cell-pad: 9px;
+      --cell-pad: 8px;
       --hour-h: 58px;
-      --shadow-pop: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --shadow-pop: 0 20px 50px rgba(0, 0, 0, 0.48);
     }
 
     /* Themes */
@@ -106,12 +106,12 @@
     [data-radius="balanced"] { --radius: 8px; }
     [data-radius="soft"] { --radius: 14px; }
 
-    [data-density="compact"] { --cell-pad: 6px; --hour-h: 46px; }
-    [data-density="comfortable"] { --cell-pad: 9px; --hour-h: 58px; }
-    [data-density="spacious"] { --cell-pad: 14px; --hour-h: 72px; }
+    [data-density="compact"] { --cell-pad: 5px; --hour-h: 46px; }
+    [data-density="comfortable"] { --cell-pad: 8px; --hour-h: 58px; }
+    [data-density="spacious"] { --cell-pad: 12px; --hour-h: 72px; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; }
+    html, body { height: 100%; width: 100%; overflow: hidden; }
     body {
       background: var(--bg-canvas);
       color: var(--ink-primary);
@@ -124,9 +124,8 @@
 
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     .display-font { font-family: var(--font-display); }
-    [data-font="editorial"] .display-font { font-size: 1.24em; font-weight: 400; letter-spacing: 0; }
+    [data-font="editorial"] .display-font { font-size: 1.2em; font-weight: 400; letter-spacing: 0; }
 
-    /* Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border-hairline); border-radius: 99px; }
@@ -142,7 +141,7 @@
       transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
     }
     button {
-      padding: 6px 11px;
+      padding: 6px 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -151,6 +150,7 @@
       background: var(--bg-surface);
       white-space: nowrap;
       user-select: none;
+      flex-shrink: 0;
     }
     button:hover:not(:disabled) { background: var(--bg-elevated); border-color: color-mix(in srgb, var(--ink-muted) 45%, transparent); }
     button:active:not(:disabled) { transform: scale(0.985); }
@@ -174,37 +174,39 @@
     }
     select option { background: var(--bg-surface); color: var(--ink-primary); }
 
-    /* Header */
+    /* Header (Balanced 3-zone grid so nothing ever clips) */
     header {
-      height: 56px;
+      height: 54px;
       border-bottom: 1px solid var(--border-hairline);
       background: var(--bg-surface);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
-      gap: 12px;
+      padding: 0 14px;
+      gap: 10px;
       flex-shrink: 0;
       z-index: 20;
+      width: 100%;
     }
-    .header-left, .header-right {
+    .header-left, .header-center, .header-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       font-weight: 600;
       font-size: 15px;
       letter-spacing: -0.02em;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .badge-beta {
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 9px;
       padding: 2px 5px;
       border: 1px solid var(--border-hairline);
       border-radius: 4px;
@@ -227,6 +229,7 @@
       background: var(--bg-canvas);
       padding: 2px;
       gap: 2px;
+      flex-shrink: 0;
     }
     .segmented button {
       border: none;
@@ -246,11 +249,9 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 10px;
+      padding: 5px 9px;
       background: var(--bg-canvas);
       color: var(--ink-muted);
-      min-width: 170px;
-      justify-content: space-between;
     }
     .kbd {
       font-family: var(--font-mono);
@@ -268,16 +269,17 @@
       flex: 1;
       overflow: hidden;
       position: relative;
+      width: 100%;
     }
 
     aside.sidebar {
-      width: 262px;
+      width: 248px;
       border-right: 1px solid var(--border-hairline);
       background: var(--bg-surface);
-      padding: 16px 14px;
+      padding: 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
       overflow-y: auto;
       flex-shrink: 0;
       transition: transform 0.2s ease;
@@ -288,7 +290,7 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--ink-muted);
-      margin-bottom: 9px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -305,11 +307,11 @@
       font-family: var(--font-mono);
       font-size: 10px;
       color: var(--ink-muted);
-      padding: 4px 0;
+      padding: 3px 0;
     }
     .mini-cell {
       position: relative;
-      padding: 5px 0;
+      padding: 4px 0;
       border-radius: calc(var(--radius) * 0.7);
       cursor: pointer;
       font-family: var(--font-mono);
@@ -323,7 +325,7 @@
     .mini-cell.has-ev::after {
       content: '';
       position: absolute;
-      bottom: 2px;
+      bottom: 1px;
       left: 50%;
       transform: translateX(-50%);
       width: 3px;
@@ -344,9 +346,9 @@
       gap: 8px;
     }
     .cat-row:hover { background: var(--bg-elevated); }
-    .cat-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .cat-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .cat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     .cat-actions { display: flex; align-items: center; gap: 6px; }
     .cat-del {
       opacity: 0;
@@ -358,15 +360,15 @@
     .cat-row:hover .cat-del { opacity: 0.8; }
     .cat-del:hover { color: var(--danger); opacity: 1; }
 
-    /* Upcoming Pulse Card */
+    /* Up Next Card */
     .pulse-card {
       background: var(--bg-canvas);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius);
-      padding: 11px 12px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
     .pulse-item {
       display: flex;
@@ -375,21 +377,87 @@
       gap: 8px;
       font-size: 12px;
       cursor: pointer;
-      padding: 3px 0;
+      padding: 2px 0;
     }
     .pulse-item:hover { color: var(--accent); }
 
-    /* Calendar Main Canvas */
-    main {
+    /* Center Column: Universal Drop Bar + Calendar Canvas */
+    .main-column {
       flex: 1;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      min-width: 0;
       background: var(--bg-canvas);
+    }
+
+    /* Central "Drop Anything" Universal Bar */
+    .universal-drop-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .universal-drop-bar.dragover {
+      background: var(--accent-soft);
+      border-bottom-color: var(--accent);
+    }
+    .drop-pill-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px dashed var(--accent-border);
+      background: var(--accent-soft);
+      border-radius: var(--radius);
+      cursor: pointer;
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .drop-pill-trigger:hover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    .drop-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .quick-update-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      font-size: 12.5px;
+    }
+    .quick-update-input::placeholder { color: var(--ink-muted); }
+
+    main#calendarContainer {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       min-width: 0;
     }
 
-    /* Month View */
+    /* Month View (Zero Overlap Guaranteed) */
     .month-wrap { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
     .month-head-row {
       display: grid;
@@ -398,18 +466,21 @@
       flex-shrink: 0;
     }
     .month-head-cell {
-      padding: 8px 10px;
+      padding: 7px 10px;
       font-family: var(--font-mono);
       font-size: 10.5px;
       color: var(--ink-muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .month-grid {
       flex: 1;
       display: grid;
-      grid-auto-rows: minmax(106px, 1fr);
+      grid-auto-rows: minmax(116px, 1fr);
       overflow-y: auto;
+      overflow-x: hidden;
     }
     .wk-num-col {
       font-family: var(--font-mono);
@@ -418,7 +489,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding-top: 10px;
+      padding-top: 9px;
       border-right: 1px solid var(--border-hairline);
       border-bottom: 1px solid var(--border-hairline);
       background: var(--bg-surface);
@@ -428,9 +499,11 @@
       padding: var(--cell-pad);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       cursor: pointer;
       min-width: 0;
+      min-height: 0;
+      overflow: hidden;
       position: relative;
       border-right: 1px solid var(--border-hairline);
       border-bottom: 1px solid var(--border-hairline);
@@ -440,17 +513,19 @@
     [data-grid="clean"] .day-cell { border-right-color: transparent; border-bottom-color: transparent; }
     .day-cell:hover { background: var(--border-subtle); }
     .day-cell.drag-target { background: var(--accent-soft); outline: 1px dashed var(--accent); outline-offset: -2px; }
-    .day-cell.other-month { opacity: 0.45; }
+    .day-cell.other-month { opacity: 0.42; }
 
     .day-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-shrink: 0;
       margin-bottom: 2px;
+      min-height: 20px;
     }
     .day-num {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--ink-muted);
       line-height: 1;
       padding: 3px 5px;
@@ -461,21 +536,40 @@
       color: #FFFFFF;
       font-weight: 600;
     }
+    .day-events-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .more-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      align-self: flex-start;
+    }
+    .more-pill:hover { background: var(--bg-elevated); color: var(--ink-primary); }
 
     /* Event Cards (3 selectable styles) */
     .ev-card {
-      font-size: 12px;
-      padding: 4px 7px;
-      border-radius: calc(var(--radius) * 0.7);
+      font-size: 11.5px;
+      padding: 3px 6px;
+      border-radius: calc(var(--radius) * 0.65);
       display: flex;
       align-items: center;
       gap: 5px;
       min-width: 0;
+      flex-shrink: 0;
       cursor: pointer;
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-left: 3px solid var(--ev-color, var(--accent));
-      transition: border-color 0.12s ease, transform 0.1s ease;
+      transition: border-color 0.12s ease;
     }
     .ev-card:hover { border-color: color-mix(in srgb, var(--ev-color, var(--accent)) 70%, var(--ink-primary)); }
     [data-cardstyle="tint"] .ev-card {
@@ -485,17 +579,17 @@
     [data-cardstyle="dot"] .ev-card {
       background: transparent;
       border: 1px solid transparent;
-      padding: 3px 5px;
+      padding: 2px 4px;
     }
     [data-cardstyle="dot"] .ev-card:hover { background: var(--bg-elevated); }
-    .ev-dot-indicator { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ev-color, var(--accent)); flex-shrink: 0; }
+    .ev-dot-indicator { display: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ev-color, var(--accent)); flex-shrink: 0; }
     [data-cardstyle="dot"] .ev-dot-indicator { display: inline-block; }
 
     .ev-card.done { opacity: 0.45; }
     .ev-card.done .ev-title-txt { text-decoration: line-through; }
-    [data-dimpast="true"] .ev-card.is-past { opacity: 0.52; }
+    [data-dimpast="true"] .ev-card.is-past { opacity: 0.55; }
 
-    .ev-time { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); flex-shrink: 0; }
+    .ev-time { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-muted); flex-shrink: 0; }
     .ev-title-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
     .ev-prio-flag { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-left: auto; }
 
@@ -508,7 +602,7 @@
       flex-shrink: 0;
     }
     .tl-gutter-head {
-      width: 58px;
+      width: 56px;
       border-right: 1px solid var(--border-hairline);
       display: flex;
       align-items: center;
@@ -518,16 +612,17 @@
       color: var(--ink-muted);
     }
     .tl-day-head {
-      padding: 10px 10px 8px;
+      padding: 8px 10px;
       border-right: 1px solid var(--border-hairline);
       display: flex;
       flex-direction: column;
       gap: 2px;
       cursor: pointer;
+      min-width: 0;
     }
     .tl-day-head:hover { background: var(--border-subtle); }
     .tl-day-head .dow { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); text-transform: uppercase; }
-    .tl-day-head .dom { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+    .tl-day-head .dom { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
     .tl-day-head.is-today .dow, .tl-day-head.is-today .dom { color: var(--accent); }
 
     .allday-strip {
@@ -535,14 +630,17 @@
       border-bottom: 1px solid var(--border-hairline);
       background: var(--bg-surface);
       flex-shrink: 0;
-      min-height: 30px;
+      min-height: 28px;
+      max-height: 96px;
+      overflow-y: auto;
     }
     .allday-cell {
-      padding: 4px 6px;
+      padding: 4px 5px;
       border-right: 1px solid var(--border-hairline);
       display: flex;
       flex-direction: column;
       gap: 3px;
+      min-width: 0;
     }
 
     .timeline-scroll {
@@ -556,14 +654,14 @@
       min-height: calc(var(--hour-h) * 24);
     }
     .time-gutter {
-      width: 58px;
+      width: 56px;
       border-right: 1px solid var(--border-hairline);
       position: relative;
       background: var(--bg-surface);
     }
     .time-label {
       height: var(--hour-h);
-      padding: 0 8px;
+      padding: 0 7px;
       text-align: right;
       font-family: var(--font-mono);
       font-size: 10px;
@@ -573,6 +671,7 @@
     .day-col {
       position: relative;
       border-right: 1px solid var(--border-hairline);
+      min-width: 0;
     }
     .hour-slot {
       height: var(--hour-h);
@@ -585,8 +684,8 @@
 
     .tl-event {
       position: absolute;
-      border-radius: calc(var(--radius) * 0.75);
-      padding: 5px 8px;
+      border-radius: calc(var(--radius) * 0.7);
+      padding: 4px 7px;
       overflow: hidden;
       cursor: pointer;
       background: color-mix(in srgb, var(--ev-color, var(--accent)) 18%, var(--bg-surface));
@@ -601,8 +700,8 @@
     .tl-event:hover { z-index: 10; filter: brightness(1.06); }
     .tl-event.done { opacity: 0.45; }
     .tl-event.done .tl-ev-title { text-decoration: line-through; }
-    .tl-ev-title { font-weight: 600; font-size: 12px; line-height: 1.25; }
-    .tl-ev-meta { font-family: var(--font-mono); font-size: 10px; color: var(--ink-secondary); opacity: 0.85; }
+    .tl-ev-title { font-weight: 600; font-size: 11.5px; line-height: 1.2; }
+    .tl-ev-meta { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-secondary); opacity: 0.85; }
 
     .now-line {
       position: absolute;
@@ -627,17 +726,17 @@
     /* Day Focus Split View */
     .day-split {
       display: grid;
-      grid-template-columns: 1fr 330px;
+      grid-template-columns: 1fr 310px;
       height: 100%;
       overflow: hidden;
     }
     .day-brief {
       border-left: 1px solid var(--border-hairline);
       background: var(--bg-surface);
-      padding: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
       overflow-y: auto;
     }
     .stat-strip {
@@ -649,37 +748,37 @@
       background: var(--bg-canvas);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius);
-      padding: 10px;
+      padding: 9px;
     }
-    .stat-val { font-family: var(--font-mono); font-size: 18px; font-weight: 600; }
+    .stat-val { font-family: var(--font-mono); font-size: 17px; font-weight: 600; }
     .stat-lbl { font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
 
     /* Agenda View */
     .agenda-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 32px;
+      padding: 22px 28px;
     }
-    .agenda-inner { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .agenda-inner { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
     .agenda-day-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      padding-bottom: 8px;
+      padding-bottom: 7px;
       border-bottom: 1px solid var(--border-hairline);
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .agenda-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-left: 3px solid var(--ev-color, var(--accent));
       border-radius: var(--radius);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       cursor: pointer;
     }
     .agenda-card:hover { border-color: var(--ink-muted); }
@@ -699,11 +798,11 @@
     }
     .check-circle.checked { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    /* Drawers & Modals */
+    /* Drawers (Fixed Header + Scrollable Body + Sticky Footer!) */
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.56);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -718,34 +817,59 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: 420px;
+      width: 440px;
       max-width: 94vw;
       background: var(--bg-surface);
       border-left: 1px solid var(--border-hairline);
-      padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      overflow-y: auto;
       z-index: 60;
       transform: translateX(100%);
       transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       box-shadow: var(--shadow-pop);
+      overflow: hidden;
     }
     .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .drawer-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
 
     .modal-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: calc(var(--radius) + 2px);
-      padding: 22px;
+      padding: 20px;
       width: 460px;
       max-width: 100%;
-      max-height: 90vh;
+      max-height: 88vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       box-shadow: var(--shadow-pop);
     }
 
@@ -783,21 +907,21 @@
 
     /* Dropzone & Diffs */
     .dropzone {
-      border: 1.5px dashed var(--border-hairline);
+      border: 1.5px dashed var(--accent-border);
       border-radius: var(--radius);
-      padding: 22px 16px;
+      padding: 20px 16px;
       text-align: center;
       cursor: pointer;
-      background: var(--bg-canvas);
+      background: var(--accent-soft);
       transition: all 0.15s ease;
     }
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--accent);
-      background: var(--accent-soft);
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
     }
 
     .diff-card {
-      padding: 11px 12px;
+      padding: 10px 11px;
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius);
       background: var(--bg-canvas);
@@ -805,7 +929,7 @@
       gap: 10px;
       align-items: flex-start;
     }
-    .diff-card input[type="checkbox"] { width: 15px; height: 15px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+    .diff-card input[type="checkbox"] { width: 15px; height: 15px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
     .tag {
       font-family: var(--font-mono);
       font-size: 9.5px;
@@ -867,6 +991,7 @@
       position: relative;
       cursor: pointer;
       transition: background 0.15s ease;
+      flex-shrink: 0;
     }
     .switch::after {
       content: '';
@@ -914,8 +1039,8 @@
       position: fixed;
       inset: 14px;
       border: 2px dashed var(--accent);
-      background: color-mix(in srgb, var(--bg-canvas) 90%, transparent);
-      backdrop-filter: blur(4px);
+      background: color-mix(in srgb, var(--bg-canvas) 92%, transparent);
+      backdrop-filter: blur(5px);
       border-radius: 14px;
       z-index: 100;
       display: none;
@@ -927,13 +1052,17 @@
     }
     .drag-shield.active { display: flex; }
 
-    /* Responsive Mobile/Tablet */
+    /* Responsive Breakpoints */
     .mobile-menu-btn { display: none; }
-    @media (max-width: 920px) {
+    @media (max-width: 1080px) {
+      .cmd-lbl { display: none; }
+      .badge-beta { display: none; }
+    }
+    @media (max-width: 900px) {
       .mobile-menu-btn { display: inline-flex; }
       aside.sidebar {
         position: fixed;
-        top: 56px;
+        top: 54px;
         bottom: 0;
         left: 0;
         z-index: 40;
@@ -941,16 +1070,16 @@
         box-shadow: var(--shadow-pop);
       }
       aside.sidebar.mobile-open { transform: translateX(0); }
-      .cmd-trigger { min-width: auto; }
-      .cmd-trigger span.cmd-lbl, .badge-beta { display: none; }
       .day-split { grid-template-columns: 1fr; }
       .day-brief { display: none; }
+      .drop-bar-hint { display: none; }
     }
-    @media (max-width: 600px) {
-      header { padding: 0 10px; gap: 6px; }
-      .period-title { font-size: 13.5px; }
+    @media (max-width: 640px) {
+      header { padding: 0 8px; gap: 6px; }
+      .period-title { font-size: 13px; }
       .segmented button { padding: 4px 7px; font-size: 11.5px; }
       .hide-xs { display: none; }
+      .universal-drop-bar { padding: 8px 10px; gap: 6px; }
     }
   </style>
 </head>
@@ -958,16 +1087,17 @@
 
   <!-- Full-window Drag Shield -->
   <div id="dragShield" class="drag-shield">
-    <div class="display-font" style="font-size:20px;font-weight:600;">Drop to reconcile schedule</div>
-    <div class="mono" style="font-size:11.5px;color:var(--ink-muted);">PDF · Image · Text · .ICS</div>
+    <div class="drop-icon" style="width:40px;height:40px;font-size:20px;">+</div>
+    <div class="display-font" style="font-size:22px;font-weight:600;">Drop anything to update your calendar</div>
+    <div class="mono" style="font-size:12px;color:var(--ink-muted);">Syllabus PDF · Screenshot · Flyer · .ICS · Text</div>
   </div>
 
-  <!-- Header -->
+  <!-- Clean, Non-Overflowing Header -->
   <header>
     <div class="header-left">
       <button class="icon-btn mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Menu">☰</button>
       <div class="brand" onclick="goToday()">
-        <svg width="24" height="24" viewBox="0 0 512 512" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 512 512" aria-hidden="true">
           <rect width="512" height="512" rx="96" fill="#0C0D10" stroke="#2D323D" stroke-width="18"/>
           <rect x="194" y="152" width="124" height="28" fill="#F3F1EC"/>
           <rect x="154" y="190" width="204" height="28" fill="#F3F1EC"/>
@@ -981,7 +1111,7 @@
         <span class="badge-beta">BETA</span>
       </div>
 
-      <div style="display:flex;align-items:center;gap:4px;margin-left:4px;">
+      <div style="display:flex;align-items:center;gap:4px;margin-left:2px;">
         <button class="icon-btn" onclick="shiftPeriod(-1)" title="Previous (←)">&larr;</button>
         <button onclick="goToday()" title="Today (T)">Today</button>
         <button class="icon-btn" onclick="shiftPeriod(1)" title="Next (→)">&rarr;</button>
@@ -989,21 +1119,21 @@
       <div id="periodLabel" class="period-title display-font"></div>
     </div>
 
-    <div class="header-right">
-      <button class="cmd-trigger" onclick="openCmdPalette()" title="Search or Quick Add (⌘K)">
-        <span class="cmd-lbl">Search or quick add...</span>
-        <span class="kbd">⌘K</span>
-      </button>
-
+    <div class="header-center">
       <div class="segmented" role="tablist">
         <button id="view-month" onclick="setView('month')">Month</button>
         <button id="view-week" onclick="setView('week')">Week</button>
         <button id="view-day" onclick="setView('day')">Day</button>
         <button id="view-agenda" onclick="setView('agenda')">Agenda</button>
       </div>
+    </div>
 
-      <button onclick="openDrawer('syncDrawer')" title="Schedule Sync (S)">Sync</button>
-      <button class="hide-xs" onclick="openDrawer('customDrawer')" title="Customize (C)">Customize</button>
+    <div class="header-right">
+      <button class="cmd-trigger" onclick="openCmdPalette()" title="Search or Quick Add (⌘K)">
+        <span class="cmd-lbl">Search</span>
+        <span class="kbd">⌘K</span>
+      </button>
+      <button class="hide-xs" onclick="openDrawer('customDrawer')" title="Customize Workspace (C)">Customize</button>
       <button class="primary" onclick="openEventModal()" title="New Event (N)">+ Event</button>
     </div>
   </header>
@@ -1039,210 +1169,257 @@
         </div>
       </div>
 
-      <!-- Upcoming Pulse -->
+      <!-- Up Next Pulse -->
       <div>
         <div class="sidebar-section-head"><span>Up Next</span></div>
         <div id="upNextCard" class="pulse-card"></div>
       </div>
 
       <!-- Bottom Utility -->
-      <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--border-hairline);">
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--border-hairline);flex-shrink:0;">
         <div class="row-2">
-          <button onclick="document.getElementById('icsImportInput').click()" style="font-size:12px;">Import .ICS</button>
-          <button onclick="exportICS()" style="font-size:12px;">Export .ICS</button>
+          <button onclick="document.getElementById('icsImportInput').click()" style="font-size:11.5px;padding:5px 6px;">Import .ICS</button>
+          <button onclick="exportICS()" style="font-size:11.5px;padding:5px 6px;">Export .ICS</button>
         </div>
         <input type="file" id="icsImportInput" hidden accept=".ics,text/calendar" onchange="handleDirectICSImport(event)" />
-        <button class="ghost" onclick="openDrawer('customDrawer')" style="font-size:12px;color:var(--ink-muted);">Workspace Settings &amp; Backup</button>
+        <button class="ghost" onclick="openDrawer('customDrawer')" style="font-size:11.5px;color:var(--ink-muted);padding:4px;">Customize &amp; Backups</button>
       </div>
     </aside>
 
-    <main id="calendarContainer"></main>
+    <!-- Main Column with Central Universal Drop Bar -->
+    <div class="main-column">
+      <div id="universalDropBar" class="universal-drop-bar"
+           ondragover="event.preventDefault();this.classList.add('dragover')"
+           ondragleave="this.classList.remove('dragover')"
+           ondrop="handleBarDrop(event)">
+        <div class="drop-pill-trigger" onclick="document.getElementById('fileInput').click()" title="Drop or pick any PDF, screenshot, flyer, or .ics file">
+          <span class="drop-icon">+</span>
+          <span>Drop anything</span>
+          <span class="mono drop-bar-hint" style="font-size:10px;color:var(--ink-muted);">PDF · IMG · .ICS</span>
+        </div>
+        <input id="barTextInput" class="quick-update-input"
+               placeholder="Or paste an announcement / schedule change (e.g. 'Midterm moved to Friday 11am') and press Enter..."
+               onkeydown="if(event.key==='Enter')submitBarUpdate()" />
+        <button class="primary" onclick="submitBarUpdate()" style="padding:6px 12px;">Update</button>
+        <button class="ghost hide-xs" onclick="openDrawer('syncDrawer')" style="font-size:12px;color:var(--ink-muted);" title="Open full upload & sample panel">More</button>
+      </div>
+
+      <main id="calendarContainer"></main>
+    </div>
   </div>
 
-  <!-- Schedule Sync Drawer -->
+  <!-- Universal Drop & Review Drawer (Sticky Header + Scrollable Diffs + Sticky Apply Footer!) -->
   <div id="syncDrawer" class="drawer">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+    <div class="drawer-head">
       <div>
-        <div class="display-font" style="font-weight:600;font-size:17px;">Schedule Sync</div>
-        <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">Drop a syllabus, flyer, screenshot, or note to reconcile changes.</div>
+        <div class="display-font" style="font-weight:600;font-size:17px;">Drop &amp; Update Schedule</div>
+        <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">Upload any file or paste changes. Review before applying.</div>
       </div>
       <button class="icon-btn" onclick="closeDrawers()">&times;</button>
     </div>
 
-    <div id="dropZone" class="dropzone" onclick="document.getElementById('fileInput').click()">
-      <div style="font-size:13px;font-weight:500;">Choose a file or drop anywhere</div>
-      <div id="selectedFileName" class="mono" style="font-size:11px;color:var(--ink-muted);margin-top:5px;">PDF, PNG, JPG, TXT, CSV, or .ICS</div>
-      <input type="file" id="fileInput" hidden accept=".pdf,image/*,.txt,.csv,.md,.ics" onchange="handleFileSelect(event)" />
-    </div>
-
-    <div class="field">
-      <label>Paste schedule text or announcement updates</label>
-      <textarea id="syncTextInput" rows="4" placeholder="Example: Exam 2 moved to next Wednesday at 10:00 AM in Hall B. Friday lab canceled."></textarea>
-    </div>
-
-    <div style="display:flex;gap:8px;">
-      <button class="primary" style="flex:1;" id="analyzeBtn" onclick="runSync()">Check for Changes</button>
-      <button onclick="clearSyncInputs()" title="Clear">Clear</button>
-    </div>
-
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-      <span class="mono" style="font-size:10px;color:var(--ink-muted);">TRY SAMPLE:</span>
-      <button class="ghost" style="font-size:11.5px;padding:3px 7px;border:1px solid var(--border-hairline);" onclick="loadSampleStep(1)">1. Initial Schedule</button>
-      <button class="ghost" style="font-size:11.5px;padding:3px 7px;border:1px solid var(--border-hairline);" onclick="loadSampleStep(2)">2. Revised Update</button>
-    </div>
-
-    <div id="syncError" style="color:var(--danger);font-size:12px;display:none;padding:8px 10px;border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);border-radius:var(--radius);background:color-mix(in srgb,var(--danger) 8%,transparent);"></div>
-
-    <!-- Diff Review Area -->
-    <div id="diffResults" style="display:none;flex-direction:column;gap:10px;border-top:1px solid var(--border-hairline);padding-top:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="mono" style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);">Review Updates</span>
-        <span id="diffCount" class="mono" style="font-size:11px;color:var(--accent);"></span>
+    <div class="drawer-body">
+      <div id="dropZone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size:13px;font-weight:500;">Drop a file here or click to browse</div>
+        <div id="selectedFileName" class="mono" style="font-size:11px;color:var(--ink-muted);margin-top:4px;">PDF, PNG, JPG, TXT, CSV, or .ICS</div>
+        <input type="file" id="fileInput" hidden accept=".pdf,image/*,.txt,.csv,.md,.ics" onchange="handleFileSelect(event)" />
       </div>
-      <div id="diffSummary" style="font-size:12px;color:var(--ink-secondary);"></div>
-      <div id="diffList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <div style="display:flex;gap:8px;margin-top:4px;">
-        <button class="primary" style="flex:1;" onclick="applySelectedChanges()">Apply Selected</button>
-        <button onclick="clearDiff()">Discard</button>
+
+      <div class="field">
+        <label>Paste schedule text or updates</label>
+        <textarea id="syncTextInput" rows="3" placeholder="e.g., Lab practical moved to Thursday at 2pm. Homework 4 extended to Monday."></textarea>
       </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="primary" style="flex:1;" id="analyzeBtn" onclick="runSync()">Check for Changes</button>
+        <button onclick="clearSyncInputs()">Clear</button>
+      </div>
+
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <span class="mono" style="font-size:10px;color:var(--ink-muted);">SAMPLES:</span>
+        <button class="ghost" style="font-size:11px;padding:3px 7px;border:1px solid var(--border-hairline);" onclick="loadSampleStep(1)">1. Initial Schedule</button>
+        <button class="ghost" style="font-size:11px;padding:3px 7px;border:1px solid var(--border-hairline);" onclick="loadSampleStep(2)">2. Revised Update</button>
+      </div>
+
+      <div id="syncError" style="color:var(--danger);font-size:12px;display:none;padding:8px 10px;border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);border-radius:var(--radius);background:color-mix(in srgb,var(--danger) 8%,transparent);"></div>
+
+      <!-- Review Changes List -->
+      <div id="diffResults" style="display:none;flex-direction:column;gap:8px;border-top:1px solid var(--border-hairline);padding-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="mono" style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);">Proposed Changes</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="diffCount" class="mono" style="font-size:11px;color:var(--accent);"></span>
+            <button class="ghost" style="font-size:11px;padding:2px 6px;" onclick="toggleAllDiffs()">Toggle All</button>
+          </div>
+        </div>
+        <div id="diffSummary" style="font-size:12px;color:var(--ink-secondary);"></div>
+        <div id="diffList" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+    </div>
+
+    <!-- Sticky Footer: Always Visible Without Scrolling! -->
+    <div id="syncDrawerFooter" class="drawer-footer" style="display:none;">
+      <button class="primary" style="flex:1;" id="applySelectedBtn" onclick="applySelectedChanges()">Apply Selected</button>
+      <button onclick="clearDiff()">Discard</button>
     </div>
   </div>
 
   <!-- Customization Drawer -->
   <div id="customDrawer" class="drawer">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div class="drawer-head">
       <div class="display-font" style="font-weight:600;font-size:17px;">Customize Workspace</div>
       <button class="icon-btn" onclick="closeDrawers()">&times;</button>
     </div>
 
-    <div class="field">
-      <label>Surface Theme</label>
-      <div class="row-2" id="themeGrid">
-        <button class="theme-chip" data-t="obsidian" onclick="updatePref('theme','obsidian')"><span class="theme-preview" style="background:#0C0D10;"></span>Obsidian</button>
-        <button class="theme-chip" data-t="paper" onclick="updatePref('theme','paper')"><span class="theme-preview" style="background:#F7F6F2;"></span>Swiss Paper</button>
-        <button class="theme-chip" data-t="graphite" onclick="updatePref('theme','graphite')"><span class="theme-preview" style="background:#1E2128;"></span>Graphite</button>
-        <button class="theme-chip" data-t="sand" onclick="updatePref('theme','sand')"><span class="theme-preview" style="background:#EDE8DF;"></span>Warm Sand</button>
-        <button class="theme-chip" data-t="mist" onclick="updatePref('theme','mist')"><span class="theme-preview" style="background:#EBF0F3;"></span>Soft Mist</button>
-        <button class="theme-chip" data-t="forest" onclick="updatePref('theme','forest')"><span class="theme-preview" style="background:#0B110E;"></span>Deep Pine</button>
+    <div class="drawer-body">
+      <div class="field">
+        <label>Surface Theme</label>
+        <div class="row-2" id="themeGrid">
+          <button class="theme-chip" data-t="obsidian" onclick="updatePref('theme','obsidian')"><span class="theme-preview" style="background:#0C0D10;"></span>Obsidian</button>
+          <button class="theme-chip" data-t="paper" onclick="updatePref('theme','paper')"><span class="theme-preview" style="background:#F7F6F2;"></span>Swiss Paper</button>
+          <button class="theme-chip" data-t="graphite" onclick="updatePref('theme','graphite')"><span class="theme-preview" style="background:#1E2128;"></span>Graphite</button>
+          <button class="theme-chip" data-t="sand" onclick="updatePref('theme','sand')"><span class="theme-preview" style="background:#EDE8DF;"></span>Warm Sand</button>
+          <button class="theme-chip" data-t="mist" onclick="updatePref('theme','mist')"><span class="theme-preview" style="background:#EBF0F3;"></span>Soft Mist</button>
+          <button class="theme-chip" data-t="forest" onclick="updatePref('theme','forest')"><span class="theme-preview" style="background:#0B110E;"></span>Deep Pine</button>
+        </div>
       </div>
-    </div>
 
-    <div class="field">
-      <label>Accent Palette</label>
-      <div class="swatch-row">
-        <div class="swatch" data-hex="#E85D3F" style="background:#E85D3F;" title="Swiss Vermilion" onclick="updateAccent('#E85D3F')"></div>
-        <div class="swatch" data-hex="#2F81F7" style="background:#2F81F7;" title="Cobalt" onclick="updateAccent('#2F81F7')"></div>
-        <div class="swatch" data-hex="#2EA043" style="background:#2EA043;" title="Emerald" onclick="updateAccent('#2EA043')"></div>
-        <div class="swatch" data-hex="#D29922" style="background:#D29922;" title="Ochre" onclick="updateAccent('#D29922')"></div>
-        <div class="swatch" data-hex="#8B5CF6" style="background:#8B5CF6;" title="Iris" onclick="updateAccent('#8B5CF6')"></div>
-        <div class="swatch" data-hex="#E5487B" style="background:#E5487B;" title="Crimson" onclick="updateAccent('#E5487B')"></div>
-        <div class="swatch" data-hex="#14B8A6" style="background:#14B8A6;" title="Teal" onclick="updateAccent('#14B8A6')"></div>
-        <input type="color" id="customAccentPicker" title="Custom accent color" style="width:26px;height:26px;padding:1px;border-radius:50%;cursor:pointer;" oninput="updateAccent(this.value)" />
+      <div class="field">
+        <label>Accent Palette</label>
+        <div class="swatch-row">
+          <div class="swatch" data-hex="#E85D3F" style="background:#E85D3F;" title="Swiss Vermilion" onclick="updateAccent('#E85D3F')"></div>
+          <div class="swatch" data-hex="#2F81F7" style="background:#2F81F7;" title="Cobalt" onclick="updateAccent('#2F81F7')"></div>
+          <div class="swatch" data-hex="#2EA043" style="background:#2EA043;" title="Emerald" onclick="updateAccent('#2EA043')"></div>
+          <div class="swatch" data-hex="#D29922" style="background:#D29922;" title="Ochre" onclick="updateAccent('#D29922')"></div>
+          <div class="swatch" data-hex="#8B5CF6" style="background:#8B5CF6;" title="Iris" onclick="updateAccent('#8B5CF6')"></div>
+          <div class="swatch" data-hex="#E5487B" style="background:#E5487B;" title="Crimson" onclick="updateAccent('#E5487B')"></div>
+          <div class="swatch" data-hex="#14B8A6" style="background:#14B8A6;" title="Teal" onclick="updateAccent('#14B8A6')"></div>
+          <input type="color" id="customAccentPicker" title="Custom accent color" style="width:26px;height:26px;padding:1px;border-radius:50%;cursor:pointer;" oninput="updateAccent(this.value)" />
+        </div>
       </div>
-    </div>
 
-    <div class="row-2">
-      <div class="field">
-        <label>Typography</label>
-        <select id="prefFont" onchange="updatePref('font', this.value)">
-          <option value="sans">Modern Sans</option>
-          <option value="editorial">Editorial Serif</option>
-          <option value="humanist">Plus Jakarta</option>
-          <option value="mono">Technical Mono</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Event Style</label>
-        <select id="prefCardStyle" onchange="updatePref('cardStyle', this.value)">
-          <option value="bar">Accent Bar</option>
-          <option value="tint">Tinted Fill</option>
-          <option value="dot">Minimal Dot</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="row-3">
-      <div class="field">
-        <label>Corners</label>
-        <select id="prefRadius" onchange="updatePref('radius', this.value)">
-          <option value="sharp">Sharp</option>
-          <option value="balanced">Balanced</option>
-          <option value="soft">Soft</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Density</label>
-        <select id="prefDensity" onchange="updatePref('density', this.value)">
-          <option value="compact">Compact</option>
-          <option value="comfortable">Standard</option>
-          <option value="spacious">Spacious</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Grid</label>
-        <select id="prefGrid" onchange="updatePref('grid', this.value)">
-          <option value="grid">Full Grid</option>
-          <option value="horizontal">Rows Only</option>
-          <option value="clean">Clean</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="row-2">
-      <div class="field">
-        <label>Week Starts</label>
-        <select id="prefWeekStart" onchange="updatePref('mondayStart', this.value === '1')">
-          <option value="0">Sunday</option>
-          <option value="1">Monday</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Time Format</label>
-        <select id="prefTime" onchange="updatePref('time24', this.value === '24')">
-          <option value="12">12-hour</option>
-          <option value="24">24-hour</option>
-        </select>
-      </div>
-    </div>
-
-    <div>
-      <div class="toggle-row">
-        <span>Show weekends</span>
-        <div id="sw-weekends" class="switch" onclick="toggleBoolPref('showWeekends')"></div>
-      </div>
-      <div class="toggle-row">
-        <span>Show ISO week numbers</span>
-        <div id="sw-weeknums" class="switch" onclick="toggleBoolPref('showWeekNumbers')"></div>
-      </div>
-      <div class="toggle-row">
-        <span>Shade non-working hours</span>
-        <div id="sw-workhours" class="switch" onclick="toggleBoolPref('shadeOffHours')"></div>
-      </div>
-      <div class="toggle-row">
-        <span>Dim past events</span>
-        <div id="sw-dimpast" class="switch" onclick="toggleBoolPref('dimPast')"></div>
-      </div>
-    </div>
-
-    <div style="border-top:1px solid var(--border-hairline);padding-top:14px;display:flex;flex-direction:column;gap:8px;">
-      <div class="mono" style="font-size:10px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.06em;">Workspace &amp; Access</div>
-      <button onclick="openInviteModal()" style="width:100%;">Manage Invite Key</button>
       <div class="row-2">
-        <button onclick="exportWorkspaceJSON()" style="font-size:12px;">Backup JSON</button>
-        <button onclick="document.getElementById('jsonRestoreInput').click()" style="font-size:12px;">Restore JSON</button>
+        <div class="field">
+          <label>Typography</label>
+          <select id="prefFont" onchange="updatePref('font', this.value)">
+            <option value="sans">Modern Sans</option>
+            <option value="editorial">Editorial Serif</option>
+            <option value="humanist">Plus Jakarta</option>
+            <option value="mono">Technical Mono</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Event Style</label>
+          <select id="prefCardStyle" onchange="updatePref('cardStyle', this.value)">
+            <option value="bar">Accent Bar</option>
+            <option value="tint">Tinted Fill</option>
+            <option value="dot">Minimal Dot</option>
+          </select>
+        </div>
       </div>
-      <input type="file" id="jsonRestoreInput" hidden accept=".json" onchange="importWorkspaceJSON(event)" />
-    </div>
 
-    <div style="border-top:1px solid var(--border-hairline);padding-top:12px;">
-      <div class="mono" style="font-size:10px;color:var(--ink-muted);margin-bottom:6px;">SHORTCUTS</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11.5px;color:var(--ink-muted);">
-        <div><span class="kbd">⌘K</span> Command Palette</div>
-        <div><span class="kbd">N</span> New Event</div>
-        <div><span class="kbd">M W D A</span> Switch Views</div>
-        <div><span class="kbd">S</span> Schedule Sync</div>
-        <div><span class="kbd">T</span> Jump to Today</div>
-        <div><span class="kbd">← →</span> Prev / Next</div>
+      <div class="row-3">
+        <div class="field">
+          <label>Corners</label>
+          <select id="prefRadius" onchange="updatePref('radius', this.value)">
+            <option value="sharp">Sharp</option>
+            <option value="balanced">Balanced</option>
+            <option value="soft">Soft</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Density</label>
+          <select id="prefDensity" onchange="updatePref('density', this.value)">
+            <option value="compact">Compact</option>
+            <option value="comfortable">Standard</option>
+            <option value="spacious">Spacious</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Grid</label>
+          <select id="prefGrid" onchange="updatePref('grid', this.value)">
+            <option value="grid">Full Grid</option>
+            <option value="horizontal">Rows Only</option>
+            <option value="clean">Clean</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Week Starts</label>
+          <select id="prefWeekStart" onchange="updatePref('mondayStart', this.value === '1')">
+            <option value="0">Sunday</option>
+            <option value="1">Monday</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Time Format</label>
+          <select id="prefTime" onchange="updatePref('time24', this.value === '24')">
+            <option value="12">12-hour</option>
+            <option value="24">24-hour</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="toggle-row">
+          <span>Show weekends</span>
+          <div id="sw-weekends" class="switch" onclick="toggleBoolPref('showWeekends')"></div>
+        </div>
+        <div class="toggle-row">
+          <span>Show ISO week numbers</span>
+          <div id="sw-weeknums" class="switch" onclick="toggleBoolPref('showWeekNumbers')"></div>
+        </div>
+        <div class="toggle-row">
+          <span>Shade non-working hours</span>
+          <div id="sw-workhours" class="switch" onclick="toggleBoolPref('shadeOffHours')"></div>
+        </div>
+        <div class="toggle-row">
+          <span>Dim past events</span>
+          <div id="sw-dimpast" class="switch" onclick="toggleBoolPref('dimPast')"></div>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border-hairline);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+        <div class="mono" style="font-size:10px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.06em;">Workspace &amp; Data</div>
+        <button onclick="openInviteModal()" style="width:100%;">Manage Invite Key</button>
+        <div class="row-2">
+          <button onclick="exportWorkspaceJSON()" style="font-size:12px;">Backup JSON</button>
+          <button onclick="document.getElementById('jsonRestoreInput').click()" style="font-size:12px;">Restore JSON</button>
+        </div>
+        <input type="file" id="jsonRestoreInput" hidden accept=".json" onchange="importWorkspaceJSON(event)" />
+        <div class="row-2">
+          <button onclick="clearSampleEvents()" style="font-size:12px;">Clear Samples</button>
+          <button class="danger" onclick="clearAllEvents()" style="font-size:12px;">Clear All Events</button>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border-hairline);padding-top:10px;">
+        <div class="mono" style="font-size:10px;color:var(--ink-muted);margin-bottom:6px;">SHORTCUTS</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11.5px;color:var(--ink-muted);">
+          <div><span class="kbd">⌘K</span> Command Palette</div>
+          <div><span class="kbd">N</span> New Event</div>
+          <div><span class="kbd">M W D A</span> Switch Views</div>
+          <div><span class="kbd">S</span> Drop &amp; Update</div>
+          <div><span class="kbd">T</span> Jump to Today</div>
+          <div><span class="kbd">← →</span> Prev / Next</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day Overflow Modal (for "+2 more" on busy days) -->
+  <div id="dayOverflowModal" class="backdrop" onclick="if(event.target===this)closeModals()">
+    <div class="modal-card" style="width:420px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="dayOverflowTitle" class="display-font" style="font-weight:600;font-size:17px;"></span>
+        <button class="icon-btn" onclick="closeModals()">&times;</button>
+      </div>
+      <div id="dayOverflowList" style="display:flex;flex-direction:column;gap:7px;"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;">
+        <button id="dayOverflowFocusBtn" class="ghost">Open Day Focus</button>
+        <button id="dayOverflowAddBtn" class="primary">+ Add Event</button>
       </div>
     </div>
   </div>
@@ -1255,11 +1432,11 @@
         <button class="icon-btn" onclick="closeModals()">&times;</button>
       </div>
       <p style="font-size:12.5px;color:var(--ink-muted);line-height:1.55;">
-        Enter your invite key to verify access and unlock automatic file and schedule syncing.
+        Enter your invite key to verify access and unlock automatic file and schedule updates.
       </p>
       <div class="field">
         <label>Invite Key</label>
-        <input id="inviteCodeInput" class="mono" placeholder="CADENCE-ALPHA" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')verifyAndSaveInvite()" />
+        <input id="inviteCodeInput" class="mono" placeholder="CADENCE-FOUNDER" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')verifyAndSaveInvite()" />
       </div>
       <div id="inviteMsg" style="font-size:12px;display:none;"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
@@ -1468,19 +1645,6 @@
           recurrence: 'none',
           done: false,
           notes: 'Weekly review & prep',
-          source: ''
-        },
-        {
-          id: 'ev-seed-4',
-          title: 'Lab Report Submission',
-          date: localISO(addDays(t, 5)),
-          startTime: '',
-          endTime: '',
-          category: 'Deadlines',
-          priority: 'high',
-          recurrence: 'none',
-          done: false,
-          notes: 'Upload before midnight',
           source: 'Sample Workspace'
         }
       ];
@@ -1556,7 +1720,6 @@
       b.dataset.workhours = String(p.shadeOffHours);
       document.documentElement.style.setProperty('--accent', p.accent);
 
-      // Sync Customize controls
       document.querySelectorAll('#themeGrid .theme-chip').forEach((el) => el.classList.toggle('active', el.dataset.t === p.theme));
       document.querySelectorAll('.swatch').forEach((el) => el.classList.toggle('active', el.dataset.hex.toLowerCase() === p.accent.toLowerCase()));
       document.getElementById('customAccentPicker').value = p.accent;
@@ -1572,7 +1735,6 @@
       document.getElementById('sw-workhours').classList.toggle('on', p.shadeOffHours);
       document.getElementById('sw-dimpast').classList.toggle('on', p.dimPast);
 
-      // Invite badge
       const badge = document.getElementById('inviteStatusBadge');
       badge.textContent = state.inviteCode ? 'KEY ACTIVE' : 'ENTER KEY';
       badge.style.color = state.inviteCode ? 'var(--success)' : 'var(--accent)';
@@ -1585,13 +1747,8 @@
       render();
     }
 
-    function toggleBoolPref(key) {
-      updatePref(key, !state.prefs[key]);
-    }
-
-    function updateAccent(hex) {
-      updatePref('accent', hex);
-    }
+    function toggleBoolPref(key) { updatePref(key, !state.prefs[key]); }
+    function updateAccent(hex) { updatePref('accent', hex); }
 
     /* ============================================================
        EVENT EXPANSION (RECURRING + FILTERING)
@@ -1667,7 +1824,6 @@
       }
       document.getElementById('miniCalendar').innerHTML = miniHtml;
 
-      // Categories
       document.getElementById('categoryList').innerHTML = state.categories.map((c, idx) => {
         const count = state.events.filter((e) => e.category === c.name).length;
         return `
@@ -1684,12 +1840,10 @@
         `;
       }).join('');
 
-      // Focus pills
       ['all', 'high', 'open'].forEach((f) => {
         document.getElementById('prio-' + f).classList.toggle('active', state.priorityFilter === f);
       });
 
-      // Up Next Pulse
       const upcoming = getExpandedEvents(todayISO, localISO(addDays(getToday(), 14))).filter((e) => !e.done).slice(0, 4);
       document.getElementById('upNextCard').innerHTML = upcoming.length
         ? upcoming.map((ev) => `
@@ -1735,17 +1889,17 @@
       const showWkd = state.prefs.showWeekends;
       const showWkNum = state.prefs.showWeekNumbers;
       const visibleCols = allHeads.map((h, i) => ({ h, i, isWkd: h === 'Sat' || h === 'Sun' })).filter((c) => showWkd || !c.isWkd);
-      const gridTemplate = (showWkNum ? '34px ' : '') + `repeat(${visibleCols.length}, minmax(0, 1fr))`;
+      const gridTemplate = (showWkNum ? '32px ' : '') + `repeat(${visibleCols.length}, minmax(0, 1fr))`;
 
       const headHtml = (showWkNum ? '<div class="month-head-cell" style="text-align:center;">W</div>' : '')
         + visibleCols.map((c) => `<div class="month-head-cell">${c.h}</div>`).join('');
 
+      const MAX_VISIBLE = state.prefs.density === 'compact' ? 3 : 3;
+
       let cellsHtml = '';
       for (let wk = 0; wk < 6; wk++) {
         const wkStart = addDays(gridStart, wk * 7);
-        if (showWkNum) {
-          cellsHtml += `<div class="wk-num-col">${getISOWeek(wkStart)}</div>`;
-        }
+        if (showWkNum) cellsHtml += `<div class="wk-num-col">${getISOWeek(wkStart)}</div>`;
         for (let col = 0; col < 7; col++) {
           const d = addDays(wkStart, col);
           const isWkd = d.getDay() === 0 || d.getDay() === 6;
@@ -1754,6 +1908,8 @@
           const isToday = iso === todayISO;
           const isPast = iso < todayISO;
           const dayEvs = evs.filter((e) => e.date === iso);
+          const shown = dayEvs.slice(0, MAX_VISIBLE);
+          const overflowCount = dayEvs.length - shown.length;
 
           cellsHtml += `
             <div class="day-cell ${d.getMonth() !== m ? 'other-month' : ''}"
@@ -1765,18 +1921,22 @@
               <div class="day-top">
                 <span class="day-num ${isToday ? 'today-pill' : ''}">${d.getDate()}</span>
               </div>
-              ${dayEvs.map((ev) => `
-                <div class="ev-card ${ev.done ? 'done' : ''} ${isPast ? 'is-past' : ''}"
-                     style="--ev-color:${getCatColor(ev.category)}"
-                     draggable="true"
-                     ondragstart="handleEventDragStart(event,'${ev.id}')"
-                     onclick="event.stopPropagation();openEventModal(null,'${ev.id}')">
-                  <span class="ev-dot-indicator"></span>
-                  ${ev.startTime ? `<span class="ev-time">${formatTime(ev.startTime)}</span>` : ''}
-                  <span class="ev-title-txt">${esc(ev.title)}</span>
-                  ${ev.priority === 'high' && !ev.done ? '<span class="ev-prio-flag" title="High priority"></span>' : ''}
-                </div>
-              `).join('')}
+              <div class="day-events-stack">
+                ${shown.map((ev) => `
+                  <div class="ev-card ${ev.done ? 'done' : ''} ${isPast ? 'is-past' : ''}"
+                       style="--ev-color:${getCatColor(ev.category)}"
+                       title="${esc(ev.title)}${ev.startTime ? ' · ' + formatTime(ev.startTime) : ''}${ev.notes ? ' — ' + esc(ev.notes) : ''}"
+                       draggable="true"
+                       ondragstart="handleEventDragStart(event,'${ev.id}')"
+                       onclick="event.stopPropagation();openEventModal(null,'${ev.id}')">
+                    <span class="ev-dot-indicator"></span>
+                    ${ev.startTime ? `<span class="ev-time">${formatTime(ev.startTime)}</span>` : ''}
+                    <span class="ev-title-txt">${esc(ev.title)}</span>
+                    ${ev.priority === 'high' && !ev.done ? '<span class="ev-prio-flag" title="High priority"></span>' : ''}
+                  </div>
+                `).join('')}
+                ${overflowCount > 0 ? `<div class="more-pill" onclick="event.stopPropagation();openDayOverflow('${iso}')">+${overflowCount} more</div>` : ''}
+              </div>
             </div>
           `;
         }
@@ -1790,8 +1950,24 @@
       `;
     }
 
+    function openDayOverflow(iso) {
+      const d = parseISO(iso);
+      const dayEvs = getExpandedEvents(iso, iso);
+      document.getElementById('dayOverflowTitle').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      document.getElementById('dayOverflowList').innerHTML = dayEvs.map((ev) => `
+        <div class="ev-card ${ev.done ? 'done' : ''}" style="--ev-color:${getCatColor(ev.category)};padding:7px 9px;font-size:12.5px;" onclick="closeModals();openEventModal(null,'${ev.id}')">
+          <span class="ev-dot-indicator"></span>
+          <span class="ev-time" style="font-size:11px;">${ev.startTime ? formatTime(ev.startTime) : 'All day'}</span>
+          <span class="ev-title-txt">${esc(ev.title)}</span>
+          ${ev.priority === 'high' && !ev.done ? '<span class="ev-prio-flag"></span>' : ''}
+        </div>
+      `).join('');
+      document.getElementById('dayOverflowFocusBtn').onclick = () => { closeModals(); jumpToDayView(iso); };
+      document.getElementById('dayOverflowAddBtn').onclick = () => { closeModals(); openEventModal(iso); };
+      document.getElementById('dayOverflowModal').classList.add('open');
+    }
+
     function layoutOverlaps(dayTimedEvents) {
-      // Assign side-by-side columns for overlapping timed events
       const items = dayTimedEvents.map((ev) => {
         const s = timeToMin(ev.startTime);
         const e = ev.endTime ? Math.max(s + 30, timeToMin(ev.endTime)) : s + 60;
@@ -1819,7 +1995,7 @@
       const startISO = localISO(days[0]);
       const endISO = localISO(days[days.length - 1]);
       const evs = getExpandedEvents(startISO, endISO);
-      const colSpec = `58px repeat(${days.length}, minmax(0, 1fr))`;
+      const colSpec = `56px repeat(${days.length}, minmax(0, 1fr))`;
 
       const headHtml = `<div class="tl-gutter-head">ALL</div>` + days.map((d) => {
         const iso = localISO(d);
@@ -1962,7 +2138,7 @@
 
             <div class="field" style="flex:1;">
               <label>Daily Scratchpad</label>
-              <textarea style="flex:1;min-height:140px;resize:none;" placeholder="Jot down focus goals or quick notes for ${iso}..." oninput="saveDailyNote('${iso}', this.value)">${esc(noteVal)}</textarea>
+              <textarea style="flex:1;min-height:130px;resize:none;" placeholder="Jot down focus goals or quick notes for ${iso}..." oninput="saveDailyNote('${iso}', this.value)">${esc(noteVal)}</textarea>
             </div>
           </div>
         </div>
@@ -2045,6 +2221,7 @@
     function handleDayDrop(e, newISO, el) {
       e.preventDefault();
       el.classList.remove('drag-target');
+      if (e.dataTransfer?.files?.length) return; // let window file drop handle files
       const id = draggedEventId || e.dataTransfer.getData('text/plain');
       if (!id) return;
       const target = state.events.find((x) => x.id === id);
@@ -2060,7 +2237,7 @@
     function toggleCat(idx) { state.categories[idx].visible = !state.categories[idx].visible; persist(); render(); }
     function removeCat(idx) {
       const cat = state.categories[idx];
-      if (!confirm(`Remove "${cat.name}" calendar? Existing events will move to ${state.categories[0 === idx ? 1 : 0].name}.`)) return;
+      if (!confirm(`Remove "${cat.name}" calendar? Existing events will move to ${state.categories[idx === 0 ? 1 : 0].name}.`)) return;
       const fallback = state.categories[idx === 0 ? 1 : 0].name;
       state.events = state.events.map((e) => e.category === cat.name ? { ...e, category: fallback } : e);
       state.categories.splice(idx, 1);
@@ -2082,6 +2259,25 @@
       }
       closeModals();
       render();
+    }
+
+    function clearSampleEvents() {
+      const before = state.events.length;
+      captureUndo();
+      state.events = state.events.filter((e) => e.source !== 'Sample Workspace');
+      const removed = before - state.events.length;
+      persist();
+      render();
+      showToast(removed ? `Removed ${removed} sample event${removed === 1 ? '' : 's'}` : 'No sample events to remove', removed > 0);
+    }
+
+    function clearAllEvents() {
+      if (!confirm('Clear all events from your calendar? (You can still Undo right after.)')) return;
+      captureUndo();
+      state.events = [];
+      persist();
+      render();
+      showToast('Calendar cleared', true);
     }
 
     function openEventModal(dateStr = null, eventId = null, startTimeStr = null) {
@@ -2177,7 +2373,7 @@
     }
 
     /* ============================================================
-       INVITE VERIFICATION & SCHEDULE SYNC ENGINE
+       UNIVERSAL DROP BAR, INVITE GATE & REVIEW ENGINE
     ============================================================ */
     function openDrawer(id) {
       closeDrawers();
@@ -2231,14 +2427,13 @@
           localStorage.setItem(STORAGE_KEYS.invite, input);
           applyPrefs();
           closeModals();
-          showToast('Invite key verified — Schedule Sync unlocked');
+          showToast('Invite key verified — Drop & Update unlocked');
         } else {
           msg.textContent = data.error || 'Invalid invite key.';
           msg.style.color = 'var(--danger)';
           msg.style.display = 'block';
         }
       } catch (e) {
-        // Local file preview fallback when not running on Vercel
         state.inviteCode = input;
         localStorage.setItem(STORAGE_KEYS.invite, input);
         applyPrefs();
@@ -2247,6 +2442,27 @@
       } finally {
         btn.disabled = false;
         btn.textContent = 'Verify & Unlock';
+      }
+    }
+
+    function submitBarUpdate() {
+      const val = document.getElementById('barTextInput').value.trim();
+      if (!val) {
+        openDrawer('syncDrawer');
+        return;
+      }
+      document.getElementById('syncTextInput').value = val;
+      document.getElementById('barTextInput').value = '';
+      openDrawer('syncDrawer');
+      runSync();
+    }
+
+    function handleBarDrop(e) {
+      e.preventDefault();
+      document.getElementById('universalDropBar').classList.remove('dragover');
+      if (e.dataTransfer?.files?.length) {
+        openDrawer('syncDrawer');
+        handleFileSelect({ target: { files: e.dataTransfer.files } });
       }
     }
 
@@ -2281,10 +2497,10 @@
     async function handleFileSelect(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+      openDrawer('syncDrawer');
       const errEl = document.getElementById('syncError');
       errEl.style.display = 'none';
 
-      // Direct local .ICS import option
       if (file.name.toLowerCase().endsWith('.ics')) {
         const text = await file.text();
         const imported = parseICSToChanges(text, file.name);
@@ -2292,25 +2508,24 @@
         return;
       }
 
-      // Plain text files read directly
       if (file.type.startsWith('text/') || /\.(txt|csv|md)$/i.test(file.name)) {
         const text = await file.text();
         document.getElementById('syncTextInput').value = text.slice(0, 30000);
         state.uploadedFile = { name: file.name, isText: true };
-        document.getElementById('selectedFileName').textContent = `Loaded text: ${file.name}`;
+        document.getElementById('selectedFileName').textContent = `Loaded: ${file.name}`;
+        if (state.inviteCode) runSync();
         return;
       }
 
-      // Images: client-side compression so phone photos never fail upload limits
       if (file.type.startsWith('image/')) {
-        document.getElementById('selectedFileName').textContent = `Optimizing ${file.name}...`;
+        document.getElementById('selectedFileName').textContent = `Preparing ${file.name}...`;
         const compressed = await compressImageToBase64(file);
         state.uploadedFile = { name: file.name, mimeType: compressed.mimeType, base64: compressed.base64 };
         document.getElementById('selectedFileName').textContent = `Ready: ${file.name}`;
+        if (state.inviteCode) runSync();
         return;
       }
 
-      // PDFs & other documents
       if (file.size > 3.5 * 1024 * 1024) {
         errEl.textContent = 'File is over 3.5 MB. Please upload a smaller PDF or paste the schedule text directly.';
         errEl.style.display = 'block';
@@ -2324,6 +2539,7 @@
           base64: reader.result.split(',')[1]
         };
         document.getElementById('selectedFileName').textContent = `Ready: ${file.name}`;
+        if (state.inviteCode) runSync();
       };
       reader.readAsDataURL(file);
     }
@@ -2344,7 +2560,6 @@
       if (e.dataTransfer?.files?.length) {
         e.preventDefault();
         document.getElementById('dragShield').classList.remove('active');
-        openDrawer('syncDrawer');
         handleFileSelect({ target: { files: e.dataTransfer.files } });
       }
     });
@@ -2386,7 +2601,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Could not reconcile schedule.');
-        const srcName = state.uploadedFile?.name || 'Schedule Sync';
+        const srcName = state.uploadedFile?.name || 'Schedule Update';
         const changes = (data.changes || []).map((c) => ({ ...c, source: srcName }));
         renderDiff(changes, data.summary);
       } catch (err) {
@@ -2450,33 +2665,51 @@
       }
     }
 
+    function updateApplyBtnCount() {
+      const n = state.pendingChanges.filter((c) => c._selected).length;
+      const btn = document.getElementById('applySelectedBtn');
+      btn.textContent = n > 0 ? `Apply ${n} Change${n === 1 ? '' : 's'}` : 'Apply Selected';
+      btn.disabled = n === 0;
+    }
+
+    function toggleAllDiffs() {
+      const anyUnchecked = state.pendingChanges.some((c) => !c._selected);
+      state.pendingChanges.forEach((c) => { c._selected = anyUnchecked; });
+      document.querySelectorAll('#diffList input[type="checkbox"]').forEach((cb) => { cb.checked = anyUnchecked; });
+      updateApplyBtnCount();
+    }
+
     function renderDiff(changes, summaryText = '') {
       state.pendingChanges = changes.map((c) => ({ ...c, _selected: true }));
       const box = document.getElementById('diffResults');
       const list = document.getElementById('diffList');
+      const footer = document.getElementById('syncDrawerFooter');
       document.getElementById('diffCount').textContent = `${changes.length} found`;
       document.getElementById('diffSummary').textContent = summaryText || '';
 
       if (!changes.length) {
         list.innerHTML = '<div style="font-size:12px;color:var(--ink-muted);padding:8px 0;">Your schedule is already up to date.</div>';
+        footer.style.display = 'none';
       } else {
         list.innerHTML = state.pendingChanges.map((c, idx) => {
           const oldEv = c.existingEventId ? state.events.find((e) => e.id === c.existingEventId) : null;
           return `
             <div class="diff-card">
-              <input type="checkbox" checked onchange="state.pendingChanges[${idx}]._selected = this.checked" />
+              <input type="checkbox" checked onchange="state.pendingChanges[${idx}]._selected = this.checked; updateApplyBtnCount();" />
               <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                   <span class="tag ${c.action}">${c.action}</span>
                   <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${c.date}${c.startTime ? ' · ' + formatTime(c.startTime) : ''}</span>
                 </div>
-                <div style="font-weight:500;font-size:13px;">${esc(c.title)}</div>
+                <div style="font-weight:500;font-size:12.5px;">${esc(c.title)}</div>
                 ${oldEv && c.action === 'MOVED' ? `<div class="mono" style="font-size:10.5px;color:var(--ink-muted);"><span style="text-decoration:line-through;">${oldEv.date} ${oldEv.startTime ? formatTime(oldEv.startTime) : ''}</span> &rarr; <span style="color:var(--accent);">${c.date} ${c.startTime ? formatTime(c.startTime) : ''}</span></div>` : ''}
-                <div style="font-size:11.5px;color:var(--ink-muted);">${esc(c.reason || c.notes || '')}</div>
+                <div style="font-size:11px;color:var(--ink-muted);">${esc(c.reason || c.notes || '')}</div>
               </div>
             </div>
           `;
         }).join('');
+        footer.style.display = 'flex';
+        updateApplyBtnCount();
       }
       box.style.display = 'flex';
     }
@@ -2499,7 +2732,7 @@
             recurrence: c.recurrence || 'none',
             done: false,
             notes: c.notes || '',
-            source: c.source || 'Schedule Sync'
+            source: c.source || 'Schedule Update'
           });
         } else if (c.action === 'MOVED' && c.existingEventId) {
           state.events = state.events.map((e) => e.id === c.existingEventId ? {
@@ -2528,6 +2761,7 @@
     function clearDiff() {
       state.pendingChanges = [];
       document.getElementById('diffResults').style.display = 'none';
+      document.getElementById('syncDrawerFooter').style.display = 'none';
     }
     function clearSyncInputs() {
       state.uploadedFile = null;
@@ -2625,9 +2859,9 @@
       }
 
       const actions = [
-        { label: 'Open Schedule Sync', meta: 'Drop files or notes', run: () => { closeModals(); openDrawer('syncDrawer'); } },
+        { label: 'Drop & Update Schedule', meta: 'S', run: () => { closeModals(); openDrawer('syncDrawer'); } },
         { label: 'Create New Event', meta: 'N', run: () => { closeModals(); openEventModal(); } },
-        { label: 'Customize Workspace', meta: 'Themes & layout', run: () => { closeModals(); openDrawer('customDrawer'); } },
+        { label: 'Customize Workspace', meta: 'C', run: () => { closeModals(); openDrawer('customDrawer'); } },
         { label: 'Switch to Month View', meta: 'M', run: () => { closeModals(); setView('month'); } },
         { label: 'Switch to Week View', meta: 'W', run: () => { closeModals(); setView('week'); } },
         { label: 'Switch to Day Focus', meta: 'D', run: () => { closeModals(); setView('day'); } },
@@ -2729,7 +2963,7 @@
     }
 
     function exportICS() {
-      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cadence//Private Beta v1.0//EN', 'CALSCALE:GREGORIAN'];
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cadence//Private Beta v1.1//EN', 'CALSCALE:GREGORIAN'];
       state.events.forEach((ev) => {
         const d = ev.date.replace(/-/g, '');
         const dtStart = ev.startTime ? `DTSTART:${d}T${ev.startTime.replace(':', '')}00` : `DTSTART;VALUE=DATE:${d}`;
@@ -2776,9 +3010,7 @@
       a.click();
     }
 
-    function captureUndo() {
-      state.undoSnapshot = JSON.stringify(state.events);
-    }
+    function captureUndo() { state.undoSnapshot = JSON.stringify(state.events); }
 
     function performUndo() {
       if (!state.undoSnapshot) return;
@@ -2829,12 +3061,10 @@
       else if (e.key === 'ArrowRight') shiftPeriod(1);
     });
 
-    // Update current-time needle every 60s when in Week/Day view
     setInterval(() => {
       if (state.view === 'week' || state.view === 'day') render();
     }, 60000);
 
-    // Boot
     applyPrefs();
     render();
   </script>
