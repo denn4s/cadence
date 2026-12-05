@@ -23,7 +23,7 @@ Cadence replaces cluttered grids and repetitive schedule upkeep with a calm, dee
 
 Cadence is currently in a closed beta with our initial cohort.
 
-- **Live Workspace:** `https://your-project-name.vercel.app` *(update once deployed)*
+- **Live Workspace:** `[https://cadence-six-olive.vercel.app/](https://cadence-six-olive.vercel.app/)`
 - **Have an invite key?** Open the live link and enter your key to unlock automatic schedule syncing.
 - **Request early access:** Add your waitlist link here.
 
@@ -34,12 +34,3 @@ Cadence is currently in a closed beta with our initial cohort.
 - **Deep Customization:** 6 surface themes (*Obsidian, Swiss Paper, Graphite, Warm Sand, Soft Mist, Midnight Forest*), custom accent palette + hex picker, 4 typography modes, card styles, corner geometry, grid lines, density, weekend toggle, ISO week numbers, and custom color-coded calendars.
 - **Built for Speed:** Full keyboard navigation (`⌘K` Command Palette, single-key view switching), recurring events, checkable deadlines, and universal `.ics` import/export.
 
----
-
-### Private Deployment (Maintainer)
-
-1. Import this repository into [Vercel](https://vercel.com).
-2. Add the following **Environment Variables** in Vercel Project Settings:
-   - `GEMINI_API_KEY` — Server-side processing key
-   - `INVITE_CODES` — Comma-separated private beta invite keys (e.g., `CADENCE-ALPHA,FOUNDER-01`)
-3. Deploy. No build step or external dependencies required.
