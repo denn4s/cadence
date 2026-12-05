@@ -23,7 +23,7 @@ Cadence replaces cluttered grids and repetitive schedule upkeep with a calm, dee
 
 Cadence is currently in a closed beta with our initial cohort.
 
-- **Live Workspace:** `[https://cadence-six-olive.vercel.app/](https://cadence-six-olive.vercel.app/)`
+- **Live Workspace:** `https://cadence-six-olive.vercel.app/`
 - **Have an invite key?** Open the live link and enter your key to unlock automatic schedule syncing.
 - **Request early access:** Add your waitlist link here.
 
