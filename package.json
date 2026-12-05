@@ -3,5 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Quiet, living calendar for effortless organization."
+  "description": "Quiet, living calendar for effortless organization.",
+  "dependencies": {
+    "@vercel/speed-insights": "^2.1.1"
+  }
 }
