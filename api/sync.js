@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   }
 
   // 2. Verify Server Key
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     return res.status(500).json({ error: 'Sync service is not configured yet.' });
   }
@@ -40,7 +40,6 @@ export default async function handler(req, res) {
     ? categories.join(' | ')
     : 'School | Work | Personal | Deadlines';
 
-  // Keep payload compact by sending only relevant fields of existing events
   const compactEvents = (Array.isArray(currentEvents) ? currentEvents : []).slice(0, 250).map((e) => ({
     id: e.id,
     title: e.title,
@@ -93,8 +92,7 @@ ${JSON.stringify(compactEvents)}
     parts.push({ text: `SOURCE FILE NAME: ${fileName}` });
   }
   if (textInput) {
-    parts.push({ text: `UPLOADED TEXT CONTENT:
-${String(textInput).slice(0, 60000)}` });
+    parts.push({ text: `UPLOADED TEXT CONTENT:\n${String(textInput).slice(0, 60000)}` });
   }
   if (fileBase64 && mimeType) {
     parts.push({
@@ -105,42 +103,61 @@ ${String(textInput).slice(0, 60000)}` });
     });
   }
 
-  try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.1
-          }
-        })
+  const models = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+  let lastStatus = 500;
+  let lastMessage = '';
+
+  for (const model of models) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.1
+            }
+          })
+        }
+      );
+
+      const data = await response.json();
+      if (!response.ok) {
+        lastStatus = response.status;
+        lastMessage = data?.error?.message || `HTTP ${response.status}`;
+        console.error(`[Cadence sync] ${model} failed (${response.status}):`, lastMessage);
+        if (response.status === 400 || response.status === 401 || response.status === 403) {
+          break;
+        }
+        continue;
       }
-    );
 
-    const data = await response.json();
-    if (!response.ok) {
-      return res.status(502).json({
-        error: 'Unable to read that file right now. Try a smaller file or paste the text directly.'
+      let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{"summary":"No changes detected.","changes":[]}';
+      rawText = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+
+      const parsed = JSON.parse(rawText);
+      const changes = Array.isArray(parsed.changes) ? parsed.changes : [];
+
+      return res.status(200).json({
+        summary: parsed.summary || `${changes.length} update${changes.length === 1 ? '' : 's'} ready to review.`,
+        changes
       });
+    } catch (err) {
+      lastMessage = err?.message || 'Unexpected error';
+      console.error(`[Cadence sync] ${model} exception:`, lastMessage);
     }
-
-    let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{"summary":"No changes detected.","changes":[]}';
-    rawText = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-
-    const parsed = JSON.parse(rawText);
-    const changes = Array.isArray(parsed.changes) ? parsed.changes : [];
-
-    return res.status(200).json({
-      summary: parsed.summary || `${changes.length} update${changes.length === 1 ? '' : 's'} ready to review.`,
-      changes
-    });
-  } catch (err) {
-    return res.status(500).json({
-      error: 'Could not reconcile this update. Check the file format and try again.'
-    });
   }
+
+  if (lastStatus === 401 || lastStatus === 403) {
+    return res.status(502).json({ error: 'Sync service authorization failed. Check your server key in Vercel.' });
+  }
+  if (lastStatus === 429) {
+    return res.status(429).json({ error: 'Sync is temporarily busy. Wait a few seconds and try again.' });
+  }
+  return res.status(502).json({
+    error: 'Unable to read that file right now. Make sure it is a PDF, PNG, JPG, or plain text, or paste the text directly.'
+  });
 }
